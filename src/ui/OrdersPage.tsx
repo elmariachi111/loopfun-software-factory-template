@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { listOrders, performOrderAction } from '../api/index.ts';
 import {
   availableActions,
+  formatMoney,
   orderTotal,
   type Order,
   type OrderAction,
   type OrderActionType,
 } from '../orders/index.ts';
-import { formatPrice } from '../shared/index.ts';
 
 type PageState =
   | { readonly kind: 'loading' }
@@ -89,7 +89,7 @@ export function OrdersPage() {
               <th scope="row">{order.id}</th>
               <td>{order.customerId}</td>
               <td>{order.lines.length}</td>
-              <td>{formatPrice(orderTotal(order))}</td>
+              <td>{formatMoney(orderTotal(order))}</td>
               <td>
                 <span className={`status status-${order.status}`}>{order.status}</span>
               </td>

@@ -30,6 +30,7 @@ export { lineTotal, orderTotal } from './total.ts';
 export { formatReceipt } from './receipt.ts';
 export {
   customerId,
+  formatMoney,
   isCustomerId,
   isMoney,
   isOrderId,

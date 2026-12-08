@@ -25,6 +25,14 @@ export const steps: readonly Step[] = [
     fix: 'Fix the type errors above. Do not add `as` casts, `any` or @ts-expect-error to silence them; the types encode domain rules (see docs/codebase-shape.md).',
   },
   {
+    name: 'unit',
+    layer: 3,
+    phase: 2,
+    fast: true,
+    command: 'vitest run --reporter=dot',
+    fix: 'A test failed. Fix the code, not the test, unless the task changes the specified behaviour. Re-run one file with: npx vitest run <path>.',
+  },
+  {
     name: 'build',
     layer: 6,
     phase: 3,

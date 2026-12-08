@@ -14,7 +14,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "verify": "node tools/verify.ts",
-    "verify:fast": "node tools/verify.ts --fast"
+    "verify:fast": "node tools/verify.ts --fast",
+    "codemod": "node tools/codemods/run.ts",
+    "new:module": "node tools/new-module.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "react": "19.3.1",
@@ -27,7 +30,9 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "msw": "3.0.10",
+    "ts-morph": "28.0.0",
     "typescript": "6.0.3",
-    "vite": "8.4.2"
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
   }
 }

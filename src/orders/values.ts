@@ -73,3 +73,7 @@ export function addMoney(a: Money, b: Money): Money {
 export function multiplyMoney(amount: Money, factor: Quantity): Money {
   return money(amount * factor);
 }
+
+export function formatMoney(amount: Money): string {
+  return `€${(amount / 100).toFixed(2)}`;
+}

@@ -35,7 +35,7 @@ function runStep(step: Step): Promise<{ ok: boolean; output: string; durationMs:
       shell: true,
       env: {
         ...process.env,
-        PATH: `${join(ROOT, 'node_modules', '.bin')}${delimiter}${process.env.PATH ?? ''}`,
+        PATH: `${join(ROOT, 'node_modules', '.bin')}${delimiter}${process.env['PATH'] ?? ''}`,
         FORCE_COLOR: '0',
         NO_COLOR: '1',
       },

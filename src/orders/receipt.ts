@@ -1,6 +1,7 @@
-import { assertNever, formatPrice } from '../shared/index.ts';
+import { assertNever } from '../shared/index.ts';
 import type { Order } from './order.ts';
 import { lineTotal, orderTotal } from './total.ts';
+import { formatMoney } from './values.ts';
 
 function statusLine(order: Order): string {
   switch (order.status) {
@@ -9,7 +10,7 @@ function statusLine(order: Order): string {
     case 'placed':
       return `Status: placed at ${order.placedAt}`;
     case 'paid':
-      return `Status: paid ${formatPrice(order.amountPaid)} at ${order.paidAt}`;
+      return `Status: paid ${formatMoney(order.amountPaid)} at ${order.paidAt}`;
     case 'shipped':
       return `Status: shipped at ${order.shippedAt}`;
     case 'cancelled':
@@ -23,7 +24,7 @@ function statusLine(order: Order): string {
 export function formatReceipt(order: Order): string {
   const lines = order.lines.map(
     (line) =>
-      `  ${String(line.quantity).padStart(3)} x ${line.name.padEnd(24)} ${formatPrice(lineTotal(line)).padStart(10)}`,
+      `  ${String(line.quantity).padStart(3)} x ${line.name.padEnd(24)} ${formatMoney(lineTotal(line)).padStart(10)}`,
   );
   return [
     `Order ${order.id}`,
@@ -32,7 +33,7 @@ export function formatReceipt(order: Order): string {
     '',
     ...(lines.length > 0 ? lines : ['  (no items)']),
     '',
-    `  ${'Total'.padEnd(30)} ${formatPrice(orderTotal(order)).padStart(10)}`,
+    `  ${'Total'.padEnd(30)} ${formatMoney(orderTotal(order)).padStart(10)}`,
     statusLine(order),
     '',
   ].join('\n');
