@@ -30,10 +30,10 @@ A gate that passes vacuously is worse than no gate, because everyone trusts the 
 
 ## Layer 3: Tests
 
-| Violation                                                  | Caught by | Why it matters                                                                                     | Case                      |
-| ---------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------- | ------------------------- |
-| Let availableActions disagree with what applyAction allows | `test`    | Property tests check the rule over generated orders, not over the few examples someone thought of. | `wrong-available-actions` |
-| Change the receipt text by accident                        | `test`    | Golden files pin text output, so a formatting change is a reviewed decision, not a side effect.    | `changed-receipt`         |
+| Violation                                                  | Caught by | Why it matters                                                                                                    | Case                      |
+| ---------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Let availableActions disagree with what applyAction allows | `test`    | The model-based test checks availableActions in every state it reaches, not just the examples someone thought of. | `wrong-available-actions` |
+| Change the receipt text by accident                        | `test`    | Golden files pin text output, so a formatting change is a reviewed decision, not a side effect.                   | `changed-receipt`         |
 
 ## Layer 6: Feedback loop
 

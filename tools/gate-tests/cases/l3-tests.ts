@@ -5,14 +5,12 @@ export const testCases: readonly GateCase[] = [
     id: 'wrong-available-actions',
     layer: 3,
     title: 'Let availableActions disagree with what applyAction allows',
-    why: 'Property tests check the rule over generated orders, not over the few examples someone thought of.',
+    why: 'The model-based test checks availableActions in every state it reaches, not just the examples someone thought of.',
     apply: (dir) => {
       replaceOnce(dir, 'src/orders/transitions.ts', "return ['pay', 'cancel'];", "return ['pay'];");
     },
-    expect: {
-      gate: 'test',
-      messageIncludes: 'every action outside availableActions is refused',
-    },
+    // Two properties catch this; either may be reported first, so match the file.
+    expect: { gate: 'test', messageIncludes: 'orders.property.test.ts' },
   },
   {
     id: 'changed-receipt',

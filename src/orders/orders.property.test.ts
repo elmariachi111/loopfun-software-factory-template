@@ -97,6 +97,17 @@ class ActionCommand implements fc.Command<Model, Real> {
   }
 
   run(model: Model, real: Real): void {
+    // The UI offers exactly availableActions, so it must agree with the model in every state.
+    const modelActions = Object.keys(MODEL[model.status])
+      .filter((type) => type !== 'place' || model.hasLines)
+      .sort();
+    const realActions = [...availableActions(real.order)].sort();
+    if (modelActions.join() !== realActions.join()) {
+      throw new Error(
+        `a ${model.status} order offers [${realActions.join()}], expected [${modelActions.join()}]`,
+      );
+    }
+
     const expected =
       this.type === 'place' && !model.hasLines ? undefined : MODEL[model.status][this.type];
     if (expected === undefined) {
