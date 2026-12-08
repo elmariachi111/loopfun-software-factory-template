@@ -12,11 +12,11 @@ const ROOT = resolve(import.meta.dirname, '../..');
 export const BREAKING_IT_PATH = join(ROOT, 'docs', 'breaking-it.md');
 
 const LAYER_NAMES: Record<number, string> = {
-  1: 'Types',
+  1: 'Codebase shape',
   2: 'Static analysis',
-  3: 'Tests',
-  4: 'Structure',
-  5: 'Formal methods',
+  3: 'Testing',
+  4: 'Formal methods',
+  5: 'Runtime',
   6: 'Feedback loop',
   7: 'Agent judgment',
 };

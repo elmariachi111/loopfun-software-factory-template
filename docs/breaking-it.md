@@ -6,7 +6,7 @@ A gate that passes vacuously is worse than no gate, because everyone trusts the 
 
 17 cases. Run one with `npm run test:gates -- --only <case>`; add one in `tools/gate-tests/cases/`, then run `npm run docs:breaking-it`.
 
-## Layer 1: Types
+## Layer 1: Codebase shape
 
 | Violation                                   | Caught by   | Why it matters                                                                                                                 | Case                     |
 | ------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
@@ -28,7 +28,7 @@ A gate that passes vacuously is worse than no gate, because everyone trusts the 
 | Import React into the domain           | `boundaries` | The domain is plain TypeScript, so it can be tested, reused and reasoned about without a framework.            | `react-in-domain`            |
 | Leave an unused export behind          | `knip`       | Dead code misleads agents, who copy what they find; knip makes "replace, then delete" enforceable.             | `unused-export`              |
 
-## Layer 3: Tests
+## Layer 3: Testing
 
 | Violation                                                  | Caught by | Why it matters                                                                                                    | Case                      |
 | ---------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------- |

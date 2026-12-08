@@ -1,5 +1,5 @@
 {
   "title": "Add a refund transition end to end",
-  "targets": "Layers 1, 2 and 4: typed transitions, no order literals outside the domain, module boundaries",
+  "targets": "Layers 1 and 2: typed transitions, no order literals outside the domain, module boundaries",
   "timeoutMinutes": 30
 }

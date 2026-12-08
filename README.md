@@ -1,22 +1,78 @@
 # loopfun-software-factory-template
 
-A forkable starter for web apps whose codebase **governs itself**: guardrails live in code you own, so coding agents get fast, deterministic feedback instead of relying on model judgment.
+**A software factory you build from your own code.** This is a forkable web app whose quality gates are code the fork owns: types, lint rules, import boundaries, tests and checks that run in one command. A coding agent working here gets fast, deterministic answers to most questions ("is this allowed?", "did I break anything?") from tools, and saves its judgment for what tools can't decide.
 
-Based on [lauren (@poteto)'s post on concrete techniques for agent-built software](https://x.com/poteto/status/2130046873268334977) and the loop.fun guide page [Guardrails in code](https://loop.fun/guide/factories/guardrails-in-code).
+It accompanies the loop.fun guide on [software factories](https://loop.fun/guide/factories), specifically the page [Guardrails in code](https://loop.fun/guide/factories/guardrails-in-code), which builds on [lauren (@poteto)'s post on concrete techniques for agent-built software](https://x.com/poteto/status/2130046873268334977).
 
-> **Status: scaffolding.** The layers are specified in the issue tracker and not implemented yet. Nothing here is proven to improve agent outcomes; the template aims to make that measurable.
+> **Caveat, plainly:** nobody has shown how much these guardrails improve agent results. The template exists so you can measure it on your own work, with the [evals](evals/README.md).
 
-## Layers
+## Quick start
 
-1. Codebase shape (types, boundaries, codemods)
-2. Static analysis (lint, import boundaries, dead code)
-3. Testing (e2e, property-based, mutation)
-4. Formal methods (optional examples)
-5. Runtime (assertions, tracing, flags)
-6. Feedback loop (one `verify` command, CI, hermetic dev environment)
-7. Agent judgment (AGENTS.md, rules, evals)
+1. **Use this template** on GitHub (or clone it), with Node 26.14 (`.nvmrc`).
+2. `npm ci`
+3. `npm run verify`
 
-Each layer is meant to be modular: delete the ones you don't want.
+`npm run dev` starts the sample app: an orders page backed by an in-browser mock API. Replace `src/` with your own product and keep the factory around it.
+
+## How it works
+
+```
+agent edits a file ──► hook: autofix + lint that file          (Claude Code; others: npm run check:file)
+agent says "done"  ──► hook: npm run verify:fast, ~5 s locally   (red: keep working)
+push / PR          ──► CI: npm run verify (+ gate guard on PRs)
+gates themselves   ──► npm run test:gates proves each one still fails on its violation
+the whole idea     ──► npm run eval measures whether any of this helps
+```
+
+Every failing step prints **how to fix it** and the command to re-run it, and writes `.verify/report.json` for tools. [`AGENTS.md`](AGENTS.md) is the agent's entry point; [`docs/rules.md`](docs/rules.md) lists what is left to judgment and why.
+
+## Layer map
+
+| Layer              | Guards against                                                                           | Files                                                                                                        | `verify` step / script                         | CI job                             | Remove                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- | ---------------------------------- | -------------------------------------------------------- |
+| 1. Codebase shape  | illegal states, unchecked values, missed cases; hand-edited refactors                    | `src/orders`, `tsconfig.base.json`, `tools/codemods`, `tools/new-module.ts`                                  | `typecheck`; `codemod`, `new:module`           | CI                                 | [docs](docs/removing-a-layer.md#layer-1-codebase-shape)  |
+| 2. Static analysis | raw network calls, parsing outside the boundary, deep imports, dead code, silenced rules | `eslint.config.js`, `tools/eslint-rules`, `.dependency-cruiser.js`, `knip.json`, `.prettierrc.json`          | `lint`, `format`, `boundaries`, `knip`         | CI                                 | [docs](docs/removing-a-layer.md#layer-2-static-analysis) |
+| 3. Testing         | broken rules, changed output, broken flows, inaccessible UI, weak tests                  | `src/**/*.test.ts(x)`, `src/testing`, `__golden__`, `e2e`, `stryker.config.json`                             | `test`, `e2e`; `mutation`                      | CI, Mutation testing               | [docs](docs/removing-a-layer.md#layer-3-testing)         |
+| 4. Formal methods  | not in v1 ([Quint](https://quint-lang.org/) spec planned)                                |                                                                                                              |                                                |                                    |                                                          |
+| 5. Runtime         | not in v1 (invariants, tracing, flags planned)                                           |                                                                                                              |                                                |                                    |                                                          |
+| 6. Feedback loop   | slow or ambiguous feedback, drift between laptop and CI, stale deps                      | `tools/verify.ts`, `tools/verify.steps.ts`, `tools/agent-hooks`, `.claude`, `.devcontainer`, `renovate.json` | `build`; `verify`, `verify:fast`, `check:file` | CI                                 | [docs](docs/removing-a-layer.md#layer-6-feedback-loop)   |
+| 7. Agent judgment  | weakened gates, untested gates, unmeasured claims                                        | `AGENTS.md`, `docs/rules.md`, `tools/gate-guard.ts`, `tools/gate-tests`, `evals`, `tools/evals`              | `test:gates`, `eval`, `eval:report`            | CI (gate guard), Gate tests, Evals | [docs](docs/removing-a-layer.md#layer-7-agent-judgment)  |
+
+[`docs/breaking-it.md`](docs/breaking-it.md) lists, for every gate, a violation that the gate tests prove it catches. Decisions behind the tool choices are in [`docs/decisions`](docs/decisions).
+
+## Timings
+
+Measured on GitHub's `ubuntu-24.04` runner, December 2026: `npm run verify` 13.6 s, of which the `verify:fast` steps about 10 s; `npm run test:gates` about 40 s; `npm run eval -- --agent scripted` (5 tasks × 2 arms) about 2 minutes. Budgets in `tools/verify.steps.ts` warn above 80 % and fail above 150 %.
+
+## Versions
+
+As of 2026-12-08. Tool choices date quickly; Renovate keeps the pins moving.
+
+| Tool                                                | Version          |
+| --------------------------------------------------- | ---------------- |
+| Node                                                | 26.14.0          |
+| npm                                                 | 11.21.3          |
+| TypeScript (pinned below 6.1 for typescript-eslint) | 6.0.3            |
+| Vite                                                | 8.4.2            |
+| React                                               | 19.3.1           |
+| ESLint / typescript-eslint                          | 10.16.0 / 8.75.0 |
+| Prettier                                            | 3.10.2           |
+| dependency-cruiser                                  | 18.9.0           |
+| knip                                                | 6.53.0           |
+| Vitest                                              | 5.1.2            |
+| fast-check                                          | 4.11.0           |
+| Playwright / axe-core                               | 1.65.2 / 4.14.1  |
+| Stryker                                             | 10.1.1           |
+| Zod                                                 | 4.6.7            |
+| MSW                                                 | 3.0.10           |
+| ts-morph                                            | 28.0.0           |
+
+## Caveats
+
+- **Effect sizes are unproven.** Run the evals with your agent, at least 5 trials per arm, before believing they help, or that they don't.
+- **The sample app is small on purpose.** The patterns are meant to be copied into your code; the orders domain isn't.
+- **Not yet tested:** creating a new repository with "Use this template" and running its CI unchanged, and the dev container.
+- **Formal methods and runtime layers** (4 and 5) are planned, not built.
 
 ## License
 
