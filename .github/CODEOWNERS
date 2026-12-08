@@ -1,0 +1,20 @@
+# Quality-gate files need a code owner's review. Keep in sync with tools/gate-files.ts.
+# Forks: replace the handle with your own team.
+/tsconfig*.json                @elmariachi111
+/eslint.config.js              @elmariachi111
+/tools/eslint-rules/           @elmariachi111
+/.dependency-cruiser.js        @elmariachi111
+/knip.json                     @elmariachi111
+/.prettierrc.json              @elmariachi111
+/stryker.config.json           @elmariachi111
+/vitest.config.ts              @elmariachi111
+/playwright.config.ts          @elmariachi111
+/tools/verify.ts               @elmariachi111
+/tools/verify.steps.ts         @elmariachi111
+/tools/gate-files.ts           @elmariachi111
+/tools/gate-guard.ts           @elmariachi111
+/tools/gate-tests/             @elmariachi111
+/tools/agent-hooks/            @elmariachi111
+/.claude/settings.json         @elmariachi111
+/.github/                      @elmariachi111
+**/__golden__/                 @elmariachi111
