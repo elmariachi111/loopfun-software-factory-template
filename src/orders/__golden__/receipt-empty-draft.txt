@@ -1,0 +1,8 @@
+Order ord_43
+Customer cus_7
+Created 2026-03-01T09:00:00.000Z
+
+  (no items)
+
+  Total                               €0.00
+Status: draft

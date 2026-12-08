@@ -1,0 +1,9 @@
+Order ord_42
+Customer cus_7
+Created 2026-03-01T09:00:00.000Z
+
+    2 x Blue mug                     €25.00
+    1 x Earl Grey, 250 g              €8.99
+
+  Total                              €33.99
+Status: shipped at 2026-03-02T14:00:00.000Z

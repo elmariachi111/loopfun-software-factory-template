@@ -29,7 +29,7 @@ export const steps: readonly Step[] = [
     layer: 2,
     phase: 1,
     fast: true,
-    command: 'eslint --cache --cache-location node_modules/.cache/eslint/ .',
+    command: 'eslint --max-warnings 0 --cache --cache-location node_modules/.cache/eslint/ .',
     fix: 'Each lint message says how to fix it. Run `npm run fix` for auto-fixable ones. Never add eslint-disable to get green; a disable needs a description and is flagged in review.',
   },
   {
@@ -57,12 +57,12 @@ export const steps: readonly Step[] = [
     fix: 'Delete the unused files, exports or dependencies listed above (docs/legacy-policy.md). If something is used in a way knip cannot see, add it to knip.json with a comment.',
   },
   {
-    name: 'unit',
+    name: 'test',
     layer: 3,
     phase: 2,
     fast: true,
     command: 'vitest run --reporter=dot',
-    fix: 'A test failed. Fix the code, not the test, unless the task changes the specified behaviour. Re-run one file with: npx vitest run <path>.',
+    fix: 'A unit, property, golden or integration test failed. Fix the code, not the test, unless the task changes the specified behaviour. Property tests print a seed and a shrunk counterexample (docs/testing.md). Re-run one file: npx vitest run <path>.',
   },
   {
     name: 'build',
@@ -71,5 +71,13 @@ export const steps: readonly Step[] = [
     fast: false,
     command: 'vite build --logLevel warn',
     fix: 'The production build failed. Read the bundler error above; it usually names the file and import.',
+  },
+  {
+    name: 'e2e',
+    layer: 3,
+    phase: 4,
+    fast: false,
+    command: 'E2E_SKIP_BUILD=1 playwright test',
+    fix: 'An end-to-end test failed in a real browser. The output names a trace file: open it with `npx playwright show-trace <file>`. Accessibility violations come from axe and name the rule to fix.',
   },
 ];

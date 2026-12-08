@@ -23,7 +23,10 @@
     "fix": "eslint --fix . && prettier --write .",
     "boundaries": "depcruise src --config .dependency-cruiser.js --output-type err-long",
     "knip": "knip",
-    "graph": "depcruise src --config .dependency-cruiser.js --output-type mermaid"
+    "graph": "depcruise src --config .dependency-cruiser.js --output-type mermaid",
+    "mutation": "stryker run",
+    "e2e": "playwright test",
+    "test:update-golden": "vitest run --update src/orders/receipt.test.ts"
   },
   "dependencies": {
     "msw": "3.0.10",
@@ -32,8 +35,15 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.14",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
@@ -44,8 +54,11 @@
     "dependency-cruiser": "18.9.0",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-playwright": "2.12.2",
     "eslint-plugin-react-hooks": "7.1.1",
+    "fast-check": "4.11.0",
     "globals": "17.15.0",
+    "jsdom": "31.0.1",
     "knip": "6.53.0",
     "prettier": "3.10.2",
     "ts-morph": "28.0.0",

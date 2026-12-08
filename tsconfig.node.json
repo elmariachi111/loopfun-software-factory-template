@@ -8,6 +8,6 @@
     "moduleResolution": "NodeNext",
     "types": ["node"]
   },
-  "include": ["tools", "*.config.ts"],
+  "include": ["tools", "e2e", "*.config.ts"],
   "exclude": ["tools/**/__fixtures__"]
 }

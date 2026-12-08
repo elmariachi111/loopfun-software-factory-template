@@ -63,6 +63,14 @@ export default {
       to: { path: '^src/mocks/' },
     },
     {
+      name: 'testing-only-in-tests',
+      severity: 'error',
+      comment:
+        'src/testing holds test support (fast-check arbitraries). Fix: import it only from *.test.ts(x) files.',
+      from: { path: '^src/', pathNot: ['^src/testing/', '\\.test\\.tsx?$'] },
+      to: { path: '^src/testing/' },
+    },
+    {
       name: 'no-circular',
       severity: 'error',
       comment:
@@ -75,7 +83,7 @@ export default {
       severity: 'error',
       comment:
         'App code imports a devDependency, which will be missing in production. Fix: move the package to "dependencies", or keep the import in tests or tools.',
-      from: { path: '^src/', pathNot: '\\.test\\.tsx?$' },
+      from: { path: '^src/', pathNot: ['\\.test\\.tsx?$', '^src/testing/'] },
       to: { dependencyTypes: ['npm-dev'], dependencyTypesNot: ['type-only'] },
     },
     {

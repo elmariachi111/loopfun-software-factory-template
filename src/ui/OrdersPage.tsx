@@ -82,18 +82,13 @@ export function OrdersPage() {
             <th scope="col">Total</th>
             <th scope="col">Status</th>
             <th scope="col">Actions</th>
+            <th scope="col">Receipt</th>
           </tr>
         </thead>
         <tbody>
           {state.orders.map((order) => (
             <tr key={order.id} data-testid={`order-${order.id}`}>
-              <th scope="row">
-                {order.id}
-                <details>
-                  <summary aria-label={`Receipt for order ${order.id}`}>Receipt</summary>
-                  <pre>{formatReceipt(order)}</pre>
-                </details>
-              </th>
+              <th scope="row">{order.id}</th>
               <td>{order.customerId}</td>
               <td>{order.lines.length}</td>
               <td>{formatMoney(orderTotal(order))}</td>
@@ -111,6 +106,12 @@ export function OrdersPage() {
                     {ACTION_LABELS[type]}
                   </button>
                 ))}
+              </td>
+              <td>
+                <details>
+                  <summary aria-label={`Receipt for order ${order.id}`}>Receipt</summary>
+                  <pre>{formatReceipt(order)}</pre>
+                </details>
               </td>
             </tr>
           ))}
