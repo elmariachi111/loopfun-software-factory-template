@@ -1,12 +1,15 @@
 {
-  // Same Node version as .nvmrc and CI; Playwright's browser is installed for the
-  // exact version in package.json, so "green here" means "green in CI".
+  // The same image as CI (.github/workflows/ci.yml): Chromium and its OS libraries are
+  // preinstalled for the @playwright/test version in package.json, so "green here" means
+  // "green in CI". The Node feature pins the exact version from .nvmrc.
   "name": "software-factory-template",
-  "image": "mcr.microsoft.com/devcontainers/base:noble",
+  "image": "mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5",
   "features": {
     "ghcr.io/devcontainers/features/node:1": { "version": "26.14.0" }
   },
-  "postCreateCommand": "npm ci && npx playwright install --with-deps chromium",
+  "remoteUser": "pwuser",
+  "runArgs": ["--ipc=host"],
+  "postCreateCommand": "npm ci",
   "forwardPorts": [5173, 4173],
   "customizations": {
     "vscode": {

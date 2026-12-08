@@ -25,9 +25,14 @@
       ]
     },
     {
-      "description": "The Playwright browser comes from the npm package; keep the a11y and lint plugins in step.",
+      "description": "CI and the devcontainer run in Playwright's image, which must match @playwright/test (tools/playwright-image.test.ts). Bump them, and the a11y and lint plugins, together.",
       "groupName": "playwright",
-      "matchPackageNames": ["@playwright/test", "@axe-core/playwright", "eslint-plugin-playwright"]
+      "matchPackageNames": [
+        "@playwright/test",
+        "mcr.microsoft.com/playwright",
+        "@axe-core/playwright",
+        "eslint-plugin-playwright"
+      ]
     },
     {
       "description": "ADR 0002: typescript-eslint supports TypeScript < 6.1 only. Lift when it supports TS 7.",

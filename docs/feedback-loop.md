@@ -40,7 +40,7 @@ Every dependency is pinned exactly (`.npmrc`: `save-exact=true`). Node is pinned
 
 ## Hermetic environment
 
-`.devcontainer/devcontainer.json` uses the same Node version as CI, runs `npm ci` and installs the Playwright browser for the pinned version.
+`.devcontainer/devcontainer.json` uses the same image as CI: Playwright's official image for the pinned `@playwright/test` version, with Chromium and its OS libraries preinstalled, plus the exact Node version from `.nvmrc`. CI runs the browser jobs in that image instead of installing a browser per run: `playwright install --with-deps` spends its time in `apt-get`, which took anywhere from 24 s to over 15 minutes on GitHub's runners. `tools/playwright-image.test.ts` fails when an image tag and `package.json` disagree, and Renovate bumps both in one PR.
 
 **Running an agent in a sandbox.** Run the coding agent inside the devcontainer and restrict outbound network to what it needs: the npm registry and the model API. Claude Code's reference devcontainer has a firewall script that does this. Any equivalent works. The agent then can't reach anything else, and its mistakes stay inside a disposable container.
 

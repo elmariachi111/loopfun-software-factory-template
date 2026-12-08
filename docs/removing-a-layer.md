@@ -32,7 +32,7 @@ The types themselves are the sample app's design; replace `src/` with your own c
 ## Layer 3: Testing
 
 - **Mutation testing:** `stryker.config.json`, `.github/workflows/mutation.yml`, the `mutation` script, the `@stryker-mutator/*` packages, and `.stryker-tmp/` and `reports/` in `.gitignore`. No gate test depends on it.
-- **End-to-end tests:** `e2e/`, `playwright.config.ts`, the `e2e` step, the `e2e` script, `@playwright/test` and `@axe-core/playwright`, and the "Install the Playwright browser" step in `.github/workflows/ci.yml` and `evals.yml`.
+- **End-to-end tests:** `e2e/`, `playwright.config.ts`, the `e2e` step, the `e2e` script, `@playwright/test` and `@axe-core/playwright`, the `container:` image in `.github/workflows/ci.yml` and `evals.yml` (jobs then run on the plain runner), `tools/playwright-image.test.ts`, and the image in `.devcontainer/devcontainer.json`.
 - **Property and model-based tests:** `src/testing/`, `src/**/*.property.test.ts` and `fast-check`. The `wrong-available-actions` case depends on them.
 - **Golden files:** `__golden__/` directories, the tests that read them, the `test:update-golden` script, and the `changed-receipt` case.
 
