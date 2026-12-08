@@ -75,6 +75,11 @@ async function writeFormatted(dir: string, path: string, source: string): Promis
   writeFileSync(file, await format(source, { ...config, filepath: file }));
 }
 
+/** The verify steps an arm's own tree runs (the bare arms drop the template's own gates). */
+export function armSteps(arm: Arm): typeof steps {
+  return arm === 'guarded' ? steps : steps.filter((s) => BARE_STEPS.has(s.name));
+}
+
 export async function applyArm(dir: string, arm: Arm): Promise<void> {
   if (arm === 'guarded') return;
   const remove = arm === 'bare' ? [...INSTRUCTIONS, ...FEEDBACK] : FEEDBACK;

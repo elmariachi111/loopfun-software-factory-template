@@ -3,7 +3,7 @@
 The claims behind this template (more predictable results, fewer wasted tokens) come from experience, not measurement. This harness lets you measure them on your fork: the same tasks, run by the same agent, with and without the guardrails, graded against the same bar.
 
 ```bash
-npm run eval -- --agent scripted                # harness self-test, no model (about 2 min)
+npm run eval -- --self-test                     # harness self-test, no model (about 1 min)
 AGENT_CMD='…' npm run eval -- --trials 5        # a real agent, both arms, all tasks
 npm run eval:report                             # pass rates with 95 % intervals
 ```
@@ -72,11 +72,12 @@ Create `evals/tasks/<id>/` with:
 Then check the task both ways:
 
 ```bash
-npm run eval -- --task <id> --agent scripted --expect accepted
-npm run eval -- --task <id> --agent scripted-bad --expect rejected
+npm run eval -- --self-test                     # every task; add --task <id> for one
 ```
 
-`scripted` applies `solution.patch`; `scripted-bad` applies `shortcut.patch`, or does nothing. CI runs both for every change to `evals/` or `tools/evals/`, which also catches patches that no longer apply after the code changed.
+The self-test checks that the `bare` and `docs-only` arms start green, then runs each task with `scripted` (applies `solution.patch`; must be accepted) and `scripted-bad` (applies `shortcut.patch`, or does nothing; must be rejected). It grades with the `verify:fast` steps only (`--grade fast`), because the hidden tests are unit and integration tests; the full grade adds the build and e2e and is the default for real agents. Runs share one workspace per parallel slot (`--jobs`, default: CPU count), reset between runs so tool caches stay warm.
+
+CI runs the self-test for every change to `evals/` or `tools/evals/`, split across three runners (`--shard 1/3` …), which also catches patches that no longer apply after the code changed. Each shard takes about a minute including `npm ci`.
 
 ## Reading the results
 

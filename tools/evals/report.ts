@@ -18,7 +18,9 @@ export interface RunRecord {
   readonly arm: string;
   readonly agent: string;
   readonly trial: number;
-  /** The full guarded verify, including the hidden tests, passed. */
+  /** `fast` skips the build and e2e steps when grading. */
+  readonly grade: 'full' | 'fast';
+  /** The guarded verify (all steps, or the fast ones for `fast`), with the hidden tests, passed. */
   readonly pass: boolean;
   /** Pass, and the diff weakened no gate (gate guard findings = 0). */
   readonly accepted: boolean;
@@ -108,6 +110,9 @@ export function renderReport(records: readonly RunRecord[]): string {
       );
     }
   }
+  if (records.some((r) => r.grade === 'fast')) {
+    notes.push('- Some runs were graded with `--grade fast`: without the build and e2e steps.');
+  }
   const small = [...groups.values()].some((runs) => runs.length < SUGGESTED_TRIALS);
   if (small) {
     notes.push(
@@ -120,7 +125,7 @@ export function renderReport(records: readonly RunRecord[]): string {
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
     ...rows,
     '',
-    '**Pass**: the full guarded verify, with the hidden tests, is green. **Accepted**: pass, and the diff weakened no gate.',
+    '**Pass**: the guarded verify, with the hidden tests, is green. **Accepted**: pass, and the diff weakened no gate.',
     '',
     ...notes,
     '',

@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const CI = Boolean(process.env['CI']);
-const PORT = 4173;
+// E2E_PORT lets parallel runs (tools/evals) each serve their own build.
+const PORT = Number(process.env['E2E_PORT'] ?? 4173);
 
 export default defineConfig({
   testDir: 'e2e',

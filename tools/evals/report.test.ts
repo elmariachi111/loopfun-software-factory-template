@@ -9,6 +9,7 @@ function run(arm: string, accepted: boolean, extra: Partial<RunRecord> = {}): Ru
     arm,
     agent: 'command',
     trial: 1,
+    grade: 'full',
     pass: accepted,
     accepted,
     failedSteps: [],
@@ -48,6 +49,11 @@ describe('renderReport', () => {
       run('guarded', true, { tokens: 300 }),
     ]);
     expect(report).toContain('| 1 | 60 s | 200 |');
+  });
+
+  test('says when runs skipped the build and e2e', () => {
+    expect(renderReport([run('guarded', true)])).not.toContain('--grade fast');
+    expect(renderReport([run('guarded', true, { grade: 'fast' })])).toContain('--grade fast');
   });
 
   test('handles no results', () => {
