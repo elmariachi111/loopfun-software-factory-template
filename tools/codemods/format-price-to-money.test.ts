@@ -12,11 +12,11 @@ function readTree(dir: string): Record<string, string> {
   return Object.fromEntries(
     entries
       .filter((e) => e.isFile())
-      .map((e) => {
+      .map((e): [string, string] => {
         const path = join(e.parentPath, e.name);
         return [relative(dir, path), readFileSync(path, 'utf8')];
       })
-      .sort(([a], [b]) => (a ?? '').localeCompare(b ?? '')),
+      .sort(([a], [b]) => a.localeCompare(b)),
   );
 }
 
@@ -41,8 +41,8 @@ test('replaces formatPrice with formatMoney and deletes the legacy helper', () =
   const actual = Object.fromEntries(
     project
       .getSourceFiles()
-      .map((file) => [relative(SRC, file.getFilePath()), file.getFullText()])
-      .sort(([a], [b]) => (a ?? '').localeCompare(b ?? '')),
+      .map((file): [string, string] => [relative(SRC, file.getFilePath()), file.getFullText()])
+      .sort(([a], [b]) => a.localeCompare(b)),
   );
   expect(actual).toEqual(readTree(join(FIXTURES, 'expected')));
   expect(result.deleted.map((f) => relative(SRC, f))).toEqual(['shared/format-price.ts']);

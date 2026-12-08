@@ -6,16 +6,16 @@ The cheapest guardrail is one an agent never trips over, because the wrong code 
 
 ## Compiler settings (`tsconfig.base.json`)
 
-| Flag | What it catches |
-|---|---|
-| `strict` | the baseline: `null` checks, no implicit `any`, … |
-| `noUncheckedIndexedAccess` | `arr[0]` is `T \| undefined`, so empty arrays are handled |
-| `exactOptionalPropertyTypes` | `{ x?: string }` does not accept `x: undefined` |
-| `noImplicitReturns`, `noFallthroughCasesInSwitch` | missing branches |
-| `noPropertyAccessFromIndexSignature` | `env.PATH` must be `env['PATH']`: visibly a lookup that can fail |
-| `noUnusedLocals`, `noUnusedParameters` | dead code inside a file (knip handles it across files) |
-| `erasableSyntaxOnly` | no `enum`, `namespace` or parameter properties: use unions, and Node can run the `.ts` tools directly |
-| `verbatimModuleSyntax` | type-only imports are written as such |
+| Flag                                              | What it catches                                                                                       |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `strict`                                          | the baseline: `null` checks, no implicit `any`, …                                                     |
+| `noUncheckedIndexedAccess`                        | `arr[0]` is `T \| undefined`, so empty arrays are handled                                             |
+| `exactOptionalPropertyTypes`                      | `{ x?: string }` does not accept `x: undefined`                                                       |
+| `noImplicitReturns`, `noFallthroughCasesInSwitch` | missing branches                                                                                      |
+| `noPropertyAccessFromIndexSignature`              | `env.PATH` must be `env['PATH']`: visibly a lookup that can fail                                      |
+| `noUnusedLocals`, `noUnusedParameters`            | dead code inside a file (knip handles it across files)                                                |
+| `erasableSyntaxOnly`                              | no `enum`, `namespace` or parameter properties: use unions, and Node can run the `.ts` tools directly |
+| `verbatimModuleSyntax`                            | type-only imports are written as such                                                                 |
 
 ## Illegal states are unrepresentable
 
@@ -33,6 +33,7 @@ When the action is only known at runtime (a button click, an API call), `applyAc
 **Exhaustive switches.** Every `switch` over a union ends in `default: return assertNever(x)`. Add a new status and every switch that doesn't handle it stops compiling.
 
 **Branded types.** `OrderId`, `CustomerId`, `Sku`, `Money` (integer cents, never negative), `Quantity` (positive integer) and `Timestamp` (ISO UTC) are branded primitives. A plain `string` is not an `OrderId`. Each brand has:
+
 - a type guard, `isOrderId(value: unknown): value is OrderId`, used by parsers; and
 - a smart constructor, `orderId(raw)`, which throws `RangeError` on invalid input, for code that already knows the value is valid.
 

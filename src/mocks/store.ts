@@ -48,7 +48,7 @@ function placed(id: string, customer: string): PlacedOrder {
   return place(order, T1);
 }
 
-export function seedOrders(): Order[] {
+function seedOrders(): Order[] {
   return [
     draft('ord_1001', 'cus_42'),
     placed('ord_1002', 'cus_7'),

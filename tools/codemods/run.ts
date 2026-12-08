@@ -20,7 +20,9 @@ const { positionals, values } = parseArgs({
 const name = positionals[0];
 const codemod = name === undefined ? undefined : codemods[name];
 if (!codemod) {
-  console.error(`Usage: npm run codemod -- <name> [--dry-run]\nAvailable: ${Object.keys(codemods).join(', ')}`);
+  console.error(
+    `Usage: npm run codemod -- <name> [--dry-run]\nAvailable: ${Object.keys(codemods).join(', ')}`,
+  );
   process.exit(2);
 }
 

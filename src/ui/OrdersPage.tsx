@@ -3,6 +3,7 @@ import { listOrders, performOrderAction } from '../api/index.ts';
 import {
   availableActions,
   formatMoney,
+  formatReceipt,
   orderTotal,
   type Order,
   type OrderAction,
@@ -86,7 +87,13 @@ export function OrdersPage() {
         <tbody>
           {state.orders.map((order) => (
             <tr key={order.id} data-testid={`order-${order.id}`}>
-              <th scope="row">{order.id}</th>
+              <th scope="row">
+                {order.id}
+                <details>
+                  <summary aria-label={`Receipt for order ${order.id}`}>Receipt</summary>
+                  <pre>{formatReceipt(order)}</pre>
+                </details>
+              </th>
               <td>{order.customerId}</td>
               <td>{order.lines.length}</td>
               <td>{formatMoney(orderTotal(order))}</td>

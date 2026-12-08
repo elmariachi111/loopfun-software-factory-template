@@ -43,7 +43,7 @@ export function ship(order: PaidOrder, at: Timestamp): ShippedOrder {
   return { ...order, status: 'shipped', shippedAt: at };
 }
 
-export function cancel(
+function cancel(
   order: DraftOrder | PlacedOrder,
   reason: CancellationReason,
   at: Timestamp,

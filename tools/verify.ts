@@ -58,15 +58,11 @@ function formatSeconds(ms: number): string {
 }
 
 function printTable(results: readonly StepResult[]): void {
-  const rows = results.map((r) => [
-    r.status === 'passed' ? 'ok  ' : r.status === 'failed' ? 'FAIL' : 'skip',
-    r.name,
-    `L${r.layer}`,
-    r.status === 'skipped' ? '-' : formatSeconds(r.durationMs),
-  ]);
-  const widths = [4, Math.max(4, ...rows.map((r) => r[1]?.length ?? 0)), 3, 6];
-  for (const row of rows) {
-    console.log(`  ${row.map((cell, i) => (cell ?? '').padEnd(widths[i] ?? 0)).join('  ')}`);
+  const nameWidth = Math.max(4, ...results.map((r) => r.name.length));
+  for (const r of results) {
+    const status = r.status === 'passed' ? 'ok  ' : r.status === 'failed' ? 'FAIL' : 'skip';
+    const duration = r.status === 'skipped' ? '-' : formatSeconds(r.durationMs);
+    console.log(`  ${status}  ${r.name.padEnd(nameWidth)}  L${r.layer}  ${duration}`);
   }
 }
 
@@ -139,7 +135,9 @@ async function main(): Promise<number> {
     console.log(`→ Re-run just this step: npm run verify -- --only ${r.name}`);
   }
 
-  console.log(`\nverify (${mode}) ${failed.length === 0 ? 'passed' : 'FAILED'} in ${formatSeconds(durationMs)}`);
+  console.log(
+    `\nverify (${mode}) ${failed.length === 0 ? 'passed' : 'FAILED'} in ${formatSeconds(durationMs)}`,
+  );
   printTable(results);
 
   const report = {
@@ -157,13 +155,22 @@ async function main(): Promise<number> {
   );
 
   if (failed.length > 0) {
-    console.log(`\nNever weaken a gate to get green: fix the code, or stop and explain why the gate is wrong.`);
+    console.log(
+      `\nNever weaken a gate to get green: fix the code, or stop and explain why the gate is wrong.`,
+    );
   }
   return failed.length === 0 ? 0 : 1;
 }
 
 function skipped(s: Step): StepResult {
-  return { name: s.name, layer: s.layer, status: 'skipped', durationMs: 0, command: s.command, fix: s.fix };
+  return {
+    name: s.name,
+    layer: s.layer,
+    status: 'skipped',
+    durationMs: 0,
+    command: s.command,
+    fix: s.fix,
+  };
 }
 
 process.exitCode = await main();

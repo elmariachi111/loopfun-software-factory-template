@@ -1,21 +1,10 @@
 // Public surface of the orders module. Code outside src/orders imports only from here.
-export type {
-  CancellationReason,
-  CancelledOrder,
-  DraftOrder,
-  NonEmptyArray,
-  Order,
-  OrderLine,
-  OrderStatus,
-  PaidOrder,
-  PlacedOrder,
-  ShippedOrder,
-} from './order.ts';
+// Keep it small: knip fails verify on exports nobody uses.
+export type { DraftOrder, Order, PlacedOrder } from './order.ts';
 export {
   addLine,
   applyAction,
   availableActions,
-  cancel,
   createDraft,
   isPlaceable,
   pay,
@@ -24,9 +13,8 @@ export {
   TransitionError,
   type OrderAction,
   type OrderActionType,
-  type PlaceableDraft,
 } from './transitions.ts';
-export { lineTotal, orderTotal } from './total.ts';
+export { orderTotal } from './total.ts';
 export { formatReceipt } from './receipt.ts';
 export {
   customerId,

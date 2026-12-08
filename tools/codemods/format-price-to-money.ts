@@ -27,7 +27,11 @@ function importSpecifier(from: SourceFile, ordersDir: string): string {
   return rel.startsWith('.') ? rel : `./${rel}`;
 }
 
-function migrateFile(file: SourceFile, legacyModules: ReadonlySet<string>, ordersDir: string): boolean {
+function migrateFile(
+  file: SourceFile,
+  legacyModules: ReadonlySet<string>,
+  ordersDir: string,
+): boolean {
   let changed = false;
   for (const declaration of file.getImportDeclarations()) {
     const resolved = declaration.getModuleSpecifierSourceFile()?.getFilePath();
@@ -42,7 +46,9 @@ function migrateFile(file: SourceFile, legacyModules: ReadonlySet<string>, order
     const usages = file
       .getDescendants()
       .filter((node) => Node.isIdentifier(node) && node.getText() === localName)
-      .filter((node) => node.getSymbol() === binding && !node.getFirstAncestor(Node.isImportDeclaration))
+      .filter(
+        (node) => node.getSymbol() === binding && !node.getFirstAncestor(Node.isImportDeclaration),
+      )
       .reverse();
     for (const usage of usages) usage.replaceWithText(NEW_NAME);
 

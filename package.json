@@ -17,21 +17,40 @@
     "verify:fast": "node tools/verify.ts --fast",
     "codemod": "node tools/codemods/run.ts",
     "new:module": "node tools/new-module.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "eslint --cache --cache-location node_modules/.cache/eslint/ .",
+    "format:check": "prettier --check .",
+    "fix": "eslint --fix . && prettier --write .",
+    "boundaries": "depcruise src --config .dependency-cruiser.js --output-type err-long",
+    "knip": "knip",
+    "graph": "depcruise src --config .dependency-cruiser.js --output-type mermaid"
   },
   "dependencies": {
+    "msw": "3.0.10",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
+    "@eslint/js": "10.0.1",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@typescript-eslint/rule-tester": "8.75.0",
+    "@typescript-eslint/utils": "8.75.0",
     "@vitejs/plugin-react": "6.3.1",
-    "msw": "3.0.10",
+    "@vitest/eslint-plugin": "1.6.28",
+    "dependency-cruiser": "18.9.0",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "knip": "6.53.0",
+    "prettier": "3.10.2",
     "ts-morph": "28.0.0",
     "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
     "vite": "8.4.2",
     "vitest": "5.1.2"
   }

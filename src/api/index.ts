@@ -1,2 +1,2 @@
-export { ApiError, listOrders, performOrderAction } from './client.ts';
-export { parseOrder, parseOrderAction, parseOrders } from './schemas.ts';
+export { listOrders, performOrderAction } from './client.ts';
+export { parseOrderAction } from './schemas.ts';

@@ -58,4 +58,3 @@ export interface CancelledOrder extends OrderBase {
 }
 
 export type Order = DraftOrder | PlacedOrder | PaidOrder | ShippedOrder | CancelledOrder;
-export type OrderStatus = Order['status'];

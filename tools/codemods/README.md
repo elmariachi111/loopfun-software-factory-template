@@ -10,12 +10,12 @@ npm run fix && npm run verify         # format, then let the gates check the res
 
 ## When to prefer a codemod over find-and-replace
 
-| Use a codemod when… | Find-and-replace is fine when… |
-|---|---|
-| the change depends on what a name *refers to* (imports, aliases, shadowing) | the text is unambiguous (prose, config keys, CSS) |
-| imports must be added, removed or rewritten per file | only a handful of occurrences, all in one file |
-| the same change will be needed again, or in forks | it's a one-off |
-| the old API should be deleted afterwards | |
+| Use a codemod when…                                                         | Find-and-replace is fine when…                    |
+| --------------------------------------------------------------------------- | ------------------------------------------------- |
+| the change depends on what a name _refers to_ (imports, aliases, shadowing) | the text is unambiguous (prose, config keys, CSS) |
+| imports must be added, removed or rewritten per file                        | only a handful of occurrences, all in one file    |
+| the same change will be needed again, or in forks                           | it's a one-off                                    |
+| the old API should be deleted afterwards                                    |                                                   |
 
 A codemod is also cheaper for an agent than editing 40 files one by one: one deterministic run, then `verify`.
 
@@ -27,6 +27,6 @@ A codemod is also cheaper for an agent than editing 40 files one by one: one det
 
 ## Available codemods
 
-| Name | What it does |
-|---|---|
+| Name                    | What it does                                                                                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `format-price-to-money` | Replaces the legacy `formatPrice(cents)` from `src/shared` with `formatMoney(amount: Money)` from `src/orders`, rewrites imports, and deletes the legacy helper. Already applied; kept as the worked example. |

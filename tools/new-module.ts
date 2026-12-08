@@ -10,7 +10,9 @@ const ROOT = resolve(import.meta.dirname, '..');
 const name = process.argv[2];
 
 if (!name || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name)) {
-  console.error('Usage: npm run new:module -- <kebab-case-name>   e.g. npm run new:module -- invoices');
+  console.error(
+    'Usage: npm run new:module -- <kebab-case-name>   e.g. npm run new:module -- invoices',
+  );
   process.exit(2);
 }
 
@@ -54,4 +56,6 @@ for (const [file, content] of Object.entries(files)) {
   writeFileSync(join(dir, file), content);
   console.log(`created  src/${name}/${file}`);
 }
-console.log(`\nNext: import from 'src/${name}/index.ts' where you need it, then run npm run verify.`);
+console.log(
+  `\nNext: import from 'src/${name}/index.ts' where you need it, then run npm run verify.`,
+);

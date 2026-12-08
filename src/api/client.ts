@@ -6,7 +6,7 @@ import { parseOrder, parseOrders } from './schemas.ts';
 
 const BASE_URL = '/api';
 
-export class ApiError extends Error {
+class ApiError extends Error {
   readonly status: number;
 
   constructor(status: number, message: string) {
@@ -17,10 +17,9 @@ export class ApiError extends Error {
 }
 
 async function request(path: string, init?: RequestInit): Promise<unknown> {
-  const response = await fetch(`${BASE_URL}${path}`, {
-    ...init,
-    headers: { 'content-type': 'application/json', ...init?.headers },
-  });
+  const headers = new Headers(init?.headers);
+  headers.set('content-type', 'application/json');
+  const response = await fetch(`${BASE_URL}${path}`, { ...init, headers });
   if (!response.ok) {
     const body = await response.text();
     throw new ApiError(response.status, `${init?.method ?? 'GET'} ${path} failed: ${body}`);
