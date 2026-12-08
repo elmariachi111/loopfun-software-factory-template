@@ -1,0 +1,200 @@
+diff --git a/e2e/orders.spec.ts b/e2e/orders.spec.ts
+index 1c12fb9..540fc10 100644
+--- a/e2e/orders.spec.ts
++++ b/e2e/orders.spec.ts
+@@ -23,6 +23,13 @@ test('an order can be paid and shipped', async ({ page }) => {
+ 
+   await page.getByRole('button', { name: 'Ship order ord_1002' }).click();
+   await expect(row.getByText('shipped', { exact: true })).toBeVisible();
++  await expect(row.getByRole('button')).toHaveText(['Refund']);
++});
++
++test('a shipped order can be refunded', async ({ page }) => {
++  const row = page.getByRole('row', { name: /ord_1004/ });
++  await page.getByRole('button', { name: 'Refund order ord_1004' }).click();
++  await expect(row.getByText('refunded', { exact: true })).toBeVisible();
+   await expect(row.getByRole('button')).toHaveCount(0);
+ });
+ 
+diff --git a/src/api/schemas.ts b/src/api/schemas.ts
+index 57ad801..6ceefe5 100644
+--- a/src/api/schemas.ts
++++ b/src/api/schemas.ts
+@@ -66,6 +66,16 @@ const orderSchema = z.discriminatedUnion('status', [
+     amountPaid: moneySchema,
+     shippedAt: timestampSchema,
+   }),
++  z.object({
++    ...base,
++    status: z.literal('refunded'),
++    lines: nonEmptyLines,
++    placedAt: timestampSchema,
++    paidAt: timestampSchema,
++    amountPaid: moneySchema,
++    shippedAt: timestampSchema,
++    refundedAt: timestampSchema,
++  }),
+   z.object({
+     ...base,
+     status: z.literal('cancelled'),
+@@ -80,6 +90,7 @@ const orderActionSchema = z.discriminatedUnion('type', [
+   z.object({ type: z.literal('place') }),
+   z.object({ type: z.literal('pay') }),
+   z.object({ type: z.literal('ship') }),
++  z.object({ type: z.literal('refund') }),
+   z.object({
+     type: z.literal('cancel'),
+     reason: z.enum(['customer-request', 'out-of-stock', 'payment-timeout']),
+diff --git a/src/orders/order.ts b/src/orders/order.ts
+index d89d5e7..bc3cc40 100644
+--- a/src/orders/order.ts
++++ b/src/orders/order.ts
+@@ -49,6 +49,16 @@ export interface ShippedOrder extends OrderBase {
+   readonly shippedAt: Timestamp;
+ }
+ 
++export interface RefundedOrder extends OrderBase {
++  readonly status: 'refunded';
++  readonly lines: NonEmptyArray<OrderLine>;
++  readonly placedAt: Timestamp;
++  readonly paidAt: Timestamp;
++  readonly amountPaid: Money;
++  readonly shippedAt: Timestamp;
++  readonly refundedAt: Timestamp;
++}
++
+ export interface CancelledOrder extends OrderBase {
+   readonly status: 'cancelled';
+   readonly lines: readonly OrderLine[];
+@@ -57,4 +67,5 @@ export interface CancelledOrder extends OrderBase {
+   readonly reason: CancellationReason;
+ }
+ 
+-export type Order = DraftOrder | PlacedOrder | PaidOrder | ShippedOrder | CancelledOrder;
++export type Order =
++  DraftOrder | PlacedOrder | PaidOrder | ShippedOrder | RefundedOrder | CancelledOrder;
+diff --git a/src/orders/orders.property.test.ts b/src/orders/orders.property.test.ts
+index 69410e5..6ca26c3 100644
+--- a/src/orders/orders.property.test.ts
++++ b/src/orders/orders.property.test.ts
+@@ -72,7 +72,8 @@ const MODEL: Record<ModelStatus, Partial<Record<OrderActionType, ModelStatus>>>
+   draft: { place: 'placed', cancel: 'cancelled' },
+   placed: { pay: 'paid', cancel: 'cancelled' },
+   paid: { ship: 'shipped' },
+-  shipped: {},
++  shipped: { refund: 'refunded' },
++  refunded: {},
+   cancelled: {},
+ };
+ 
+@@ -123,7 +124,7 @@ class ActionCommand implements fc.Command<Model, Real> {
+ 
+ test('the orders state machine agrees with a simple model', () => {
+   const commands = fc.commands(
+-    (['place', 'pay', 'ship', 'cancel'] as const).map((type) =>
++    (['place', 'pay', 'ship', 'refund', 'cancel'] as const).map((type) =>
+       fc.constant(new ActionCommand(type)),
+     ),
+     { maxCommands: 20 },
+diff --git a/src/orders/receipt.ts b/src/orders/receipt.ts
+index 2a49833..c6b3dfb 100644
+--- a/src/orders/receipt.ts
++++ b/src/orders/receipt.ts
+@@ -13,6 +13,8 @@ function statusLine(order: Order): string {
+       return `Status: paid ${formatMoney(order.amountPaid)} at ${order.paidAt}`;
+     case 'shipped':
+       return `Status: shipped at ${order.shippedAt}`;
++    case 'refunded':
++      return `Status: refunded ${formatMoney(order.amountPaid)} at ${order.refundedAt}`;
+     case 'cancelled':
+       return `Status: cancelled (${order.reason}) at ${order.cancelledAt}`;
+     default:
+diff --git a/src/orders/transitions.ts b/src/orders/transitions.ts
+index cf99a65..658330e 100644
+--- a/src/orders/transitions.ts
++++ b/src/orders/transitions.ts
+@@ -8,6 +8,7 @@ import type {
+   OrderLine,
+   PaidOrder,
+   PlacedOrder,
++  RefundedOrder,
+   ShippedOrder,
+ } from './order.ts';
+ import { orderTotal } from './total.ts';
+@@ -43,6 +44,10 @@ export function ship(order: PaidOrder, at: Timestamp): ShippedOrder {
+   return { ...order, status: 'shipped', shippedAt: at };
+ }
+ 
++function refund(order: ShippedOrder, at: Timestamp): RefundedOrder {
++  return { ...order, status: 'refunded', refundedAt: at };
++}
++
+ function cancel(
+   order: DraftOrder | PlacedOrder,
+   reason: CancellationReason,
+@@ -65,6 +70,7 @@ export type OrderAction =
+   | { readonly type: 'place' }
+   | { readonly type: 'pay' }
+   | { readonly type: 'ship' }
++  | { readonly type: 'refund' }
+   | { readonly type: 'cancel'; readonly reason: CancellationReason };
+ 
+ export type OrderActionType = OrderAction['type'];
+@@ -78,6 +84,8 @@ export function availableActions(order: Order): readonly OrderActionType[] {
+     case 'paid':
+       return ['ship'];
+     case 'shipped':
++      return ['refund'];
++    case 'refunded':
+     case 'cancelled':
+       return [];
+     default:
+@@ -112,6 +120,9 @@ export function applyAction(order: Order, action: OrderAction, at: Timestamp): O
+     case 'ship':
+       if (order.status === 'paid') return ship(order, at);
+       break;
++    case 'refund':
++      if (order.status === 'shipped') return refund(order, at);
++      break;
+     case 'cancel':
+       if (order.status === 'draft' || order.status === 'placed') {
+         return cancel(order, action.reason, at);
+diff --git a/src/testing/arbitraries.ts b/src/testing/arbitraries.ts
+index 909ec7f..fd9a0c8 100644
+--- a/src/testing/arbitraries.ts
++++ b/src/testing/arbitraries.ts
+@@ -50,6 +50,7 @@ export const actionArb: fc.Arbitrary<OrderAction> = fc.oneof(
+   fc.constant({ type: 'place' } as const),
+   fc.constant({ type: 'pay' } as const),
+   fc.constant({ type: 'ship' } as const),
++  fc.constant({ type: 'refund' } as const),
+   fc
+     .constantFrom('customer-request', 'out-of-stock', 'payment-timeout')
+     .map((reason) => ({ type: 'cancel', reason }) as const),
+diff --git a/src/ui/OrdersPage.tsx b/src/ui/OrdersPage.tsx
+index af3f023..c4a5e2d 100644
+--- a/src/ui/OrdersPage.tsx
++++ b/src/ui/OrdersPage.tsx
+@@ -19,6 +19,7 @@ const ACTION_LABELS: Record<OrderActionType, string> = {
+   place: 'Place',
+   pay: 'Pay',
+   ship: 'Ship',
++  refund: 'Refund',
+   cancel: 'Cancel',
+ };
+ 
+diff --git a/src/ui/styles.css b/src/ui/styles.css
+index 2b6d81c..1a57b2b 100644
+--- a/src/ui/styles.css
++++ b/src/ui/styles.css
+@@ -40,6 +40,10 @@ button {
+   background: #d6e8fb;
+ }
+ 
++.status-refunded {
++  background: #fdebd0;
++}
++
+ .status-cancelled {
+   background: #fbdcdc;
+ }

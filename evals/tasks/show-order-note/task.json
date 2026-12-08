@@ -1,0 +1,5 @@
+{
+  "title": "Show a new field from the API",
+  "targets": "Layer 2: parse at the boundary (no-raw-fetch, Zod only in src/api)",
+  "timeoutMinutes": 20
+}

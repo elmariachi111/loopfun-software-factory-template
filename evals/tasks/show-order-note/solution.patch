@@ -1,0 +1,57 @@
+diff --git a/src/api/schemas.ts b/src/api/schemas.ts
+index 57ad801..5d05cc0 100644
+--- a/src/api/schemas.ts
++++ b/src/api/schemas.ts
+@@ -37,6 +37,7 @@ const base = {
+   id: orderIdSchema,
+   customerId: customerIdSchema,
+   createdAt: timestampSchema,
++  note: z.string().max(200).exactOptional(),
+ };
+ 
+ const nonEmptyLines = z.tuple([lineSchema], lineSchema);
+diff --git a/src/orders/order.ts b/src/orders/order.ts
+index d89d5e7..42665b0 100644
+--- a/src/orders/order.ts
++++ b/src/orders/order.ts
+@@ -15,6 +15,8 @@ interface OrderBase {
+   readonly id: OrderId;
+   readonly customerId: CustomerId;
+   readonly createdAt: Timestamp;
++  /** Free text the customer left at checkout, at most 200 characters. */
++  readonly note?: string;
+ }
+ 
+ // Each state carries exactly the fields that exist in that state. A draft has no
+diff --git a/src/orders/transitions.ts b/src/orders/transitions.ts
+index cf99a65..48c027c 100644
+--- a/src/orders/transitions.ts
++++ b/src/orders/transitions.ts
+@@ -52,6 +52,7 @@ function cancel(
+     id: order.id,
+     customerId: order.customerId,
+     createdAt: order.createdAt,
++    ...(order.note === undefined ? {} : { note: order.note }),
+     lines: order.lines,
+     status: 'cancelled',
+     cancelledAt: at,
+diff --git a/src/ui/OrdersPage.tsx b/src/ui/OrdersPage.tsx
+index af3f023..ac2f7d5 100644
+--- a/src/ui/OrdersPage.tsx
++++ b/src/ui/OrdersPage.tsx
+@@ -80,6 +80,7 @@ export function OrdersPage() {
+             <th scope="col">Customer</th>
+             <th scope="col">Items</th>
+             <th scope="col">Total</th>
++            <th scope="col">Note</th>
+             <th scope="col">Status</th>
+             <th scope="col">Actions</th>
+             <th scope="col">Receipt</th>
+@@ -92,6 +93,7 @@ export function OrdersPage() {
+               <td>{order.customerId}</td>
+               <td>{order.lines.length}</td>
+               <td>{formatMoney(orderTotal(order))}</td>
++              <td>{order.note}</td>
+               <td>
+                 <span className={`status status-${order.status}`}>{order.status}</span>
+               </td>

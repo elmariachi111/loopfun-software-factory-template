@@ -8,76 +8,25 @@
 //
 // Usage: node tools/gate-tests/run.ts [--only <id>[,<id>]] [--list] [--keep]
 
-import { execFileSync, spawnSync } from 'node:child_process';
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { steps } from '../verify.steps.ts';
+import { commitAll, copyWorkingTree, git, removeCopy, resetTo } from '../workspace.ts';
 import type { GateCase } from './case.ts';
 import { cases } from './cases/index.ts';
 
-const ROOT = resolve(import.meta.dirname, '../..');
 const GATE_GUARD = 'gate-guard';
-/** Caches that must stay per copy, so copies don't share or corrupt them. */
-const PER_COPY = new Set(['.cache', '.tmp', '.vite', '.vitest']);
 
 interface GateRun {
   readonly ok: boolean;
   readonly output: string;
 }
 
-function git(cwd: string, args: readonly string[]): string {
-  return execFileSync(
-    'git',
-    ['-c', 'user.name=gate-tests', '-c', 'user.email=gate-tests@localhost', ...args],
-    { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
-  );
-}
-
-/** Copies tracked and untracked (not ignored) files, so uncommitted gate changes are tested too. */
-function makeCopy(): { dir: string; base: string } {
-  const dir = mkdtempSync(join(tmpdir(), 'gate-tests-'));
-  const files = git(ROOT, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
-    .split('\0')
-    // node_modules is skipped by name too: `node_modules/` in .gitignore misses a symlink.
-    .filter((f) => f !== '' && f !== 'node_modules' && existsSync(join(ROOT, f)));
-  for (const file of files) {
-    mkdirSync(dirname(join(dir, file)), { recursive: true });
-    cpSync(join(ROOT, file), join(dir, file));
-  }
-  // A real node_modules directory whose entries link to ours: packages are shared,
-  // caches (eslint, tsc build info, vite) are not.
-  mkdirSync(join(dir, 'node_modules'));
-  for (const entry of readdirSync(join(ROOT, 'node_modules'))) {
-    if (!PER_COPY.has(entry)) {
-      symlinkSync(join(ROOT, 'node_modules', entry), join(dir, 'node_modules', entry));
-    }
-  }
-  git(dir, ['init', '-q', '-b', 'main']);
-  git(dir, ['add', '-A']);
-  git(dir, ['commit', '-q', '--no-verify', '-m', 'baseline']);
-  return { dir, base: git(dir, ['rev-parse', 'HEAD']).trim() };
-}
-
-function reset(dir: string, base: string): void {
-  git(dir, ['reset', '-q', '--hard', base]);
-  git(dir, ['clean', '-q', '-fd']);
-}
-
 function runGate(dir: string, base: string, gate: string): GateRun {
   if (gate === GATE_GUARD) {
-    git(dir, ['add', '-A']);
-    git(dir, ['commit', '-q', '--no-verify', '--allow-empty', '-m', 'gate case']);
+    commitAll(dir, 'gate case');
     const r = spawnSync(process.execPath, ['tools/gate-guard.ts', '--base', base, '--labels', ''], {
       cwd: dir,
       encoding: 'utf8',
@@ -171,7 +120,8 @@ function main(): number {
   }
 
   const started = performance.now();
-  const { dir, base } = makeCopy();
+  const dir = copyWorkingTree({ prefix: 'gate-tests-', install: 'link' });
+  const base = git(dir, ['rev-parse', 'HEAD']).trim();
   console.log(`gate tests: ${String(selected.length)} cases in ${dir}`);
   let failures = 0;
 
@@ -205,7 +155,7 @@ function main(): number {
       } catch (error) {
         verdict = `case error: ${error instanceof Error ? error.message : String(error)}`;
       } finally {
-        reset(dir, base);
+        resetTo(dir, base);
       }
       const seconds = ((performance.now() - caseStarted) / 1000).toFixed(1);
       if (verdict === undefined) {
@@ -218,7 +168,7 @@ function main(): number {
     }
   } finally {
     if (values.keep) console.log(`kept ${dir}`);
-    else rmSync(dir, { recursive: true, force: true });
+    else removeCopy(dir);
   }
 
   const total = ((performance.now() - started) / 1000).toFixed(1);

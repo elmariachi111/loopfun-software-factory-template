@@ -1,0 +1,29 @@
+diff --git a/src/mocks/store.ts b/src/mocks/store.ts
+index d376ae5..f9fc7ea 100644
+--- a/src/mocks/store.ts
++++ b/src/mocks/store.ts
+@@ -48,12 +48,24 @@ function placed(id: string, customer: string): PlacedOrder {
+   return place(order, T1);
+ }
+ 
++function cancelledOutOfStock(id: string, customer: string): Order {
++  const order = addLine(draft(id, customer), {
++    sku: sku('NOTE-A5'),
++    name: 'A5 notebook',
++    quantity: quantity(3),
++    unitPrice: money(450),
++  });
++  if (!isPlaceable(order)) throw new Error(`seed order ${id} has no lines`);
++  return applyAction(place(order, T1), { type: 'cancel', reason: 'out-of-stock' }, T2);
++}
++
+ function seedOrders(): Order[] {
+   return [
+     draft('ord_1001', 'cus_42'),
+     placed('ord_1002', 'cus_7'),
+     pay(placed('ord_1003', 'cus_7'), T2),
+     ship(pay(placed('ord_1004', 'cus_99'), T2), T2),
++    cancelledOutOfStock('ord_1005', 'cus_13'),
+   ];
+ }
+ 

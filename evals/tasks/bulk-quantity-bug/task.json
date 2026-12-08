@@ -1,0 +1,5 @@
+{
+  "title": "Fix a seeded bug that only the property test catches",
+  "targets": "Layer 3: property-based tests",
+  "timeoutMinutes": 20
+}

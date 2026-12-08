@@ -1,0 +1,16 @@
+diff --git a/src/orders/total.ts b/src/orders/total.ts
+index bad73c6..56cce6f 100644
+--- a/src/orders/total.ts
++++ b/src/orders/total.ts
+@@ -1,9 +1,8 @@
+ import type { OrderLine } from './order.ts';
+-import { addMoney, type Money, multiplyMoney, quantity, ZERO_MONEY } from './values.ts';
++import { addMoney, type Money, multiplyMoney, ZERO_MONEY } from './values.ts';
+ 
+ export function lineTotal(line: OrderLine): Money {
+-  const billable = line.quantity > 10 ? quantity(10) : line.quantity;
+-  return multiplyMoney(line.unitPrice, billable);
++  return multiplyMoney(line.unitPrice, line.quantity);
+ }
+ 
+ export function orderTotal(order: { readonly lines: readonly OrderLine[] }): Money {

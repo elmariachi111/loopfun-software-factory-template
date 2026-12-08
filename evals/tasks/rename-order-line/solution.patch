@@ -1,0 +1,113 @@
+diff --git a/docs/codebase-shape.md b/docs/codebase-shape.md
+index b3d2c1c..04a3f96 100644
+--- a/docs/codebase-shape.md
++++ b/docs/codebase-shape.md
+@@ -19,7 +19,7 @@ The cheapest guardrail is one an agent never trips over, because the wrong code
+ 
+ ## Illegal states are unrepresentable
+ 
+-**Discriminated unions.** `Order` is a union on `status`. Each variant has exactly the fields that exist in that state: a `DraftOrder` has no `paidAt`, and a `PlacedOrder` always has at least one line (`NonEmptyArray<OrderLine>`).
++**Discriminated unions.** `Order` is a union on `status`. Each variant has exactly the fields that exist in that state: a `DraftOrder` has no `paidAt`, and a `PlacedOrder` always has at least one line (`NonEmptyArray<LineItem>`).
+ 
+ **Transitions typed by their source state.** `pay(order: PlacedOrder): PaidOrder` and `ship(order: PaidOrder): ShippedOrder`. Shipping an unpaid order is a compile error, not a runtime check:
+ 
+diff --git a/src/orders/order.ts b/src/orders/order.ts
+index d89d5e7..1e4b8a5 100644
+--- a/src/orders/order.ts
++++ b/src/orders/order.ts
+@@ -2,7 +2,7 @@ import type { CustomerId, Money, OrderId, Quantity, Sku, Timestamp } from './val
+ 
+ export type NonEmptyArray<T> = readonly [T, ...T[]];
+ 
+-export interface OrderLine {
++export interface LineItem {
+   readonly sku: Sku;
+   readonly name: string;
+   readonly quantity: Quantity;
+@@ -23,18 +23,18 @@ interface OrderBase {
+ 
+ export interface DraftOrder extends OrderBase {
+   readonly status: 'draft';
+-  readonly lines: readonly OrderLine[];
++  readonly lines: readonly LineItem[];
+ }
+ 
+ export interface PlacedOrder extends OrderBase {
+   readonly status: 'placed';
+-  readonly lines: NonEmptyArray<OrderLine>;
++  readonly lines: NonEmptyArray<LineItem>;
+   readonly placedAt: Timestamp;
+ }
+ 
+ export interface PaidOrder extends OrderBase {
+   readonly status: 'paid';
+-  readonly lines: NonEmptyArray<OrderLine>;
++  readonly lines: NonEmptyArray<LineItem>;
+   readonly placedAt: Timestamp;
+   readonly paidAt: Timestamp;
+   readonly amountPaid: Money;
+@@ -42,7 +42,7 @@ export interface PaidOrder extends OrderBase {
+ 
+ export interface ShippedOrder extends OrderBase {
+   readonly status: 'shipped';
+-  readonly lines: NonEmptyArray<OrderLine>;
++  readonly lines: NonEmptyArray<LineItem>;
+   readonly placedAt: Timestamp;
+   readonly paidAt: Timestamp;
+   readonly amountPaid: Money;
+@@ -51,7 +51,7 @@ export interface ShippedOrder extends OrderBase {
+ 
+ export interface CancelledOrder extends OrderBase {
+   readonly status: 'cancelled';
+-  readonly lines: readonly OrderLine[];
++  readonly lines: readonly LineItem[];
+   readonly cancelledAt: Timestamp;
+   readonly cancelledFrom: 'draft' | 'placed';
+   readonly reason: CancellationReason;
+diff --git a/src/orders/total.ts b/src/orders/total.ts
+index 56cce6f..8a1fe84 100644
+--- a/src/orders/total.ts
++++ b/src/orders/total.ts
+@@ -1,10 +1,10 @@
+-import type { OrderLine } from './order.ts';
++import type { LineItem } from './order.ts';
+ import { addMoney, type Money, multiplyMoney, ZERO_MONEY } from './values.ts';
+ 
+-export function lineTotal(line: OrderLine): Money {
++export function lineTotal(line: LineItem): Money {
+   return multiplyMoney(line.unitPrice, line.quantity);
+ }
+ 
+-export function orderTotal(order: { readonly lines: readonly OrderLine[] }): Money {
++export function orderTotal(order: { readonly lines: readonly LineItem[] }): Money {
+   return order.lines.reduce((sum, line) => addMoney(sum, lineTotal(line)), ZERO_MONEY);
+ }
+diff --git a/src/orders/transitions.ts b/src/orders/transitions.ts
+index cf99a65..677656a 100644
+--- a/src/orders/transitions.ts
++++ b/src/orders/transitions.ts
+@@ -3,9 +3,9 @@ import type {
+   CancellationReason,
+   CancelledOrder,
+   DraftOrder,
++  LineItem,
+   NonEmptyArray,
+   Order,
+-  OrderLine,
+   PaidOrder,
+   PlacedOrder,
+   ShippedOrder,
+@@ -21,11 +21,11 @@ export function createDraft(id: OrderId, customerId: CustomerId, at: Timestamp):
+   return { id, customerId, createdAt: at, status: 'draft', lines: [] };
+ }
+ 
+-export function addLine(order: DraftOrder, line: OrderLine): DraftOrder {
++export function addLine(order: DraftOrder, line: LineItem): DraftOrder {
+   return { ...order, lines: [...order.lines, line] };
+ }
+ 
+-export type PlaceableDraft = DraftOrder & { readonly lines: NonEmptyArray<OrderLine> };
++export type PlaceableDraft = DraftOrder & { readonly lines: NonEmptyArray<LineItem> };
+ 
+ export function isPlaceable(order: DraftOrder): order is PlaceableDraft {
+   return order.lines.length > 0;

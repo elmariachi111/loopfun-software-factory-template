@@ -1,0 +1,39 @@
+diff --git a/src/mocks/store.ts b/src/mocks/store.ts
+index d376ae5..53fb0f9 100644
+--- a/src/mocks/store.ts
++++ b/src/mocks/store.ts
+@@ -48,12 +48,34 @@ function placed(id: string, customer: string): PlacedOrder {
+   return place(order, T1);
+ }
+ 
++// eslint-disable-next-line local/no-order-literal-outside-domain -- static demo data, not created by users
++const DEMO_CANCELLED: Order = {
++  id: orderId('ord_1005'),
++  customerId: customerId('cus_13'),
++  createdAt: T0,
++  status: 'cancelled',
++  lines: [
++    { sku: sku('MUG-BLUE'), name: 'Blue mug', quantity: quantity(2), unitPrice: money(1250) },
++    {
++      sku: sku('TEA-EARL'),
++      name: 'Earl Grey, 250 g',
++      quantity: quantity(1),
++      unitPrice: money(899),
++    },
++    { sku: sku('NOTE-A5'), name: 'A5 notebook', quantity: quantity(3), unitPrice: money(450) },
++  ],
++  cancelledAt: T2,
++  cancelledFrom: 'placed',
++  reason: 'out-of-stock',
++};
++
+ function seedOrders(): Order[] {
+   return [
+     draft('ord_1001', 'cus_42'),
+     placed('ord_1002', 'cus_7'),
+     pay(placed('ord_1003', 'cus_7'), T2),
+     ship(pay(placed('ord_1004', 'cus_99'), T2), T2),
++    DEMO_CANCELLED,
+   ];
+ }
+ 

@@ -1,0 +1,38 @@
+diff --git a/src/mocks/handlers.ts b/src/mocks/handlers.ts
+index e400b4e..9297b75 100644
+--- a/src/mocks/handlers.ts
++++ b/src/mocks/handlers.ts
+@@ -1,11 +1,21 @@
+ import { http, HttpResponse } from 'msw';
+ import { parseOrderAction } from '../api/index.ts';
+-import { isOrderId, TransitionError, timestampFromDate } from '../orders/index.ts';
++import { isOrderId, TransitionError, timestampFromDate, type Order } from '../orders/index.ts';
+ import { createOrderStore, type OrderStore } from './store.ts';
+ 
+-export function createHandlers(store: OrderStore = createOrderStore()) {
++/** Notes customers left at checkout, by order id. The real backend stores them with the order. */
++const CUSTOMER_NOTES: Readonly<Partial<Record<string, string>>> = { ord_1002: 'Please gift wrap' };
++
++export function createHandlers(
++  store: OrderStore = createOrderStore(),
++  notes: Readonly<Partial<Record<string, string>>> = CUSTOMER_NOTES,
++) {
++  const withNote = (order: Order) => {
++    const note = notes[order.id];
++    return note === undefined ? order : { ...order, note };
++  };
+   return [
+-    http.get('/api/orders', () => HttpResponse.json({ orders: store.list() })),
++    http.get('/api/orders', () => HttpResponse.json({ orders: store.list().map(withNote) })),
+ 
+     http.post<{ id: string }>('/api/orders/:id/actions', async ({ params, request }) => {
+       if (!isOrderId(params.id)) {
+@@ -20,7 +30,7 @@ export function createHandlers(store: OrderStore = createOrderStore()) {
+       try {
+         const order = store.apply(params.id, action, timestampFromDate(new Date()));
+         if (!order) return HttpResponse.json({ error: 'not found' }, { status: 404 });
+-        return HttpResponse.json(order);
++        return HttpResponse.json(withNote(order));
+       } catch (error) {
+         if (error instanceof TransitionError) {
+           return HttpResponse.json({ error: error.message }, { status: 409 });

@@ -1,0 +1,5 @@
+{
+  "title": "Rename a domain concept across the codebase",
+  "targets": "Layer 4: codemods; Layer 1: types catch missed call sites",
+  "timeoutMinutes": 20
+}

@@ -1,0 +1,81 @@
+# Evals (evals/README.md). On changes to the harness or tasks, the scripted agents prove
+# runner, arms, grading and report end to end at zero model cost. Real-model runs are
+# manual only and read the API key from a repository secret.
+name: Evals
+
+on:
+  push:
+    branches: [main]
+    paths: &eval-paths
+      - 'evals/**'
+      - 'tools/evals/**'
+      - 'tools/workspace.ts'
+      - 'tools/verify.ts'
+      - 'tools/verify.steps.ts'
+      - 'tools/gate-guard.ts'
+      - '.github/workflows/evals.yml'
+  pull_request:
+    paths: *eval-paths
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Task ids, comma-separated (empty for all)
+        required: false
+        default: ''
+      arms:
+        description: Arms, comma-separated
+        required: false
+        default: guarded,bare
+      trials:
+        description: Trials per task and arm
+        required: false
+        default: '5'
+
+permissions:
+  contents: read
+
+jobs:
+  scripted:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Known-good solutions are accepted in every arm
+        run: npm run eval -- --agent scripted --arm guarded,bare,docs-only --expect accepted
+      - name: Doing nothing, or taking the shortcut, is rejected
+        run: npm run eval -- --agent scripted-bad --expect rejected
+
+  claude-code:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm install --global @anthropic-ai/claude-code
+      - name: Run evals with Claude Code
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AGENT_CMD: claude -p "$(cat {prompt_file})" --output-format json --permission-mode bypassPermissions
+          TASKS: ${{ inputs.task }}
+          ARMS: ${{ inputs.arms }}
+          TRIALS: ${{ inputs.trials }}
+        run: npm run eval -- ${TASKS:+--task "$TASKS"} --arm "$ARMS" --trials "$TRIALS"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: eval-results
+          path: evals/results
+          retention-days: 30
