@@ -15,6 +15,12 @@ export interface Step {
   readonly fix: string;
 }
 
+/**
+ * Time budgets per mode, in ms. verify prints the budget next to the actual time,
+ * warns above 80 % and fails above 150 %, so slowdowns get fixed instead of accepted.
+ */
+export const budgets = { fast: 30_000, full: 120_000 } as const;
+
 export const steps: readonly Step[] = [
   {
     name: 'typecheck',

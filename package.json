@@ -26,7 +26,8 @@
     "graph": "depcruise src --config .dependency-cruiser.js --output-type mermaid",
     "mutation": "stryker run",
     "e2e": "playwright test",
-    "test:update-golden": "vitest run --update src/orders/receipt.test.ts"
+    "test:update-golden": "vitest run --update src/orders/receipt.test.ts",
+    "check:file": "node tools/agent-hooks/check-file.ts"
   },
   "dependencies": {
     "msw": "3.0.10",

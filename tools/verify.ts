@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { steps, type Step } from './verify.steps.ts';
+import { budgets, steps, type Step } from './verify.steps.ts';
 
 type Status = 'passed' | 'failed' | 'skipped';
 
@@ -125,8 +125,20 @@ async function main(): Promise<number> {
     }
   }
 
-  const failed = results.filter((r) => r.status === 'failed');
   const durationMs = Math.round(performance.now() - started);
+  const budgetMs = only ? undefined : values.fast ? budgets.fast : budgets.full;
+  if (budgetMs !== undefined && durationMs > budgetMs * 1.5) {
+    results.push({
+      name: 'budget',
+      layer: 6,
+      status: 'failed',
+      durationMs,
+      command: `verify --${mode}`,
+      fix: `verify (${mode}) took ${formatSeconds(durationMs)}, more than 150 % of its ${formatSeconds(budgetMs)} budget. Find the slow step in the table and make it faster (narrow its scope, use caches) instead of raising the budget.`,
+      outputTail: `verify (${mode}) took ${formatSeconds(durationMs)}; budget ${formatSeconds(budgetMs)}`,
+    });
+  }
+  const failed = results.filter((r) => r.status === 'failed');
 
   for (const r of failed) {
     console.log(`\n✖ ${r.name} failed (${r.command})\n`);
@@ -135,8 +147,12 @@ async function main(): Promise<number> {
     console.log(`→ Re-run just this step: npm run verify -- --only ${r.name}`);
   }
 
+  const budgetNote =
+    budgetMs === undefined
+      ? ''
+      : ` (budget ${formatSeconds(budgetMs)}${durationMs > budgetMs * 0.8 ? ', WARNING: above 80 %' : ''})`;
   console.log(
-    `\nverify (${mode}) ${failed.length === 0 ? 'passed' : 'FAILED'} in ${formatSeconds(durationMs)}`,
+    `\nverify (${mode}) ${failed.length === 0 ? 'passed' : 'FAILED'} in ${formatSeconds(durationMs)}${budgetNote}`,
   );
   printTable(results);
 
@@ -154,12 +170,37 @@ async function main(): Promise<number> {
     `${JSON.stringify({ at: report.startedAt, mode, ok: report.ok, durationMs, failed: failed.map((r) => r.name) })}\n`,
   );
 
+  const summaryFile = process.env['GITHUB_STEP_SUMMARY'];
+  if (summaryFile)
+    appendFileSync(summaryFile, markdownSummary(mode, durationMs, budgetMs, results));
+
   if (failed.length > 0) {
     console.log(
       `\nNever weaken a gate to get green: fix the code, or stop and explain why the gate is wrong.`,
     );
   }
   return failed.length === 0 ? 0 : 1;
+}
+
+function markdownSummary(
+  mode: string,
+  durationMs: number,
+  budgetMs: number | undefined,
+  results: readonly StepResult[],
+): string {
+  const icon = { passed: '✅', failed: '❌', skipped: '⏭️' } as const;
+  const rows = results.map(
+    (r) => `| ${icon[r.status]} | \`${r.name}\` | L${r.layer} | ${formatSeconds(r.durationMs)} |`,
+  );
+  const budget = budgetMs === undefined ? '' : ` of ${formatSeconds(budgetMs)} budget`;
+  return [
+    `### verify (${mode}): ${formatSeconds(durationMs)}${budget}`,
+    '',
+    '| | Step | Layer | Time |',
+    '|---|---|---|---|',
+    ...rows,
+    '',
+  ].join('\n');
 }
 
 function skipped(s: Step): StepResult {

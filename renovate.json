@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "rangeStrategy": "pin",
+  "schedule": ["before 6am on monday"],
+  "packageRules": [
+    {
+      "description": "Lint, type and test toolchain: update together so verify is checked once per bump.",
+      "groupName": "toolchain",
+      "matchPackageNames": [
+        "typescript",
+        "eslint",
+        "@eslint/js",
+        "typescript-eslint",
+        "@typescript-eslint/**",
+        "@eslint-community/**",
+        "eslint-*",
+        "@vitest/**",
+        "vitest",
+        "prettier",
+        "knip",
+        "dependency-cruiser",
+        "@stryker-mutator/**",
+        "ts-morph"
+      ]
+    },
+    {
+      "description": "The Playwright browser comes from the npm package; keep the a11y and lint plugins in step.",
+      "groupName": "playwright",
+      "matchPackageNames": ["@playwright/test", "@axe-core/playwright", "eslint-plugin-playwright"]
+    },
+    {
+      "description": "ADR 0002: typescript-eslint supports TypeScript < 6.1 only. Lift when it supports TS 7.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1"
+    }
+  ]
+}
