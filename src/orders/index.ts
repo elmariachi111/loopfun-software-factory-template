@@ -1,0 +1,51 @@
+// Public surface of the orders module. Code outside src/orders imports only from here.
+export type {
+  CancellationReason,
+  CancelledOrder,
+  DraftOrder,
+  NonEmptyArray,
+  Order,
+  OrderLine,
+  OrderStatus,
+  PaidOrder,
+  PlacedOrder,
+  ShippedOrder,
+} from './order.ts';
+export {
+  addLine,
+  applyAction,
+  availableActions,
+  cancel,
+  createDraft,
+  isPlaceable,
+  pay,
+  place,
+  ship,
+  TransitionError,
+  type OrderAction,
+  type OrderActionType,
+  type PlaceableDraft,
+} from './transitions.ts';
+export { lineTotal, orderTotal } from './total.ts';
+export { formatReceipt } from './receipt.ts';
+export {
+  customerId,
+  isCustomerId,
+  isMoney,
+  isOrderId,
+  isQuantity,
+  isSku,
+  isTimestamp,
+  money,
+  orderId,
+  quantity,
+  sku,
+  timestamp,
+  timestampFromDate,
+  type CustomerId,
+  type Money,
+  type OrderId,
+  type Quantity,
+  type Sku,
+  type Timestamp,
+} from './values.ts';
