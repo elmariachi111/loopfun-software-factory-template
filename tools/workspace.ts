@@ -2,7 +2,7 @@
 // working tree (tracked and untracked files, not ignored ones, so uncommitted changes
 // count) in its own git repository with one baseline commit.
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import {
   cpSync,
   existsSync,
@@ -83,4 +83,60 @@ export function resetTo(dir: string, sha: string): void {
 
 export function removeCopy(dir: string): void {
   rmSync(dir, { recursive: true, force: true });
+}
+
+export interface Exec {
+  readonly status: number | null;
+  readonly stdout: string;
+  readonly stderr: string;
+  readonly timedOut: boolean;
+}
+
+/** Async spawn, so runs can proceed in parallel. On timeout, kills the whole process group. */
+export function exec(
+  command: string,
+  args: readonly string[],
+  options: { cwd: string; env: NodeJS.ProcessEnv; shell?: boolean; timeoutMs?: number },
+): Promise<Exec> {
+  return new Promise((done) => {
+    const child = spawn(command, args, {
+      cwd: options.cwd,
+      env: options.env,
+      shell: options.shell ?? false,
+      detached: true,
+    });
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    child.stdout.on('data', (chunk: Buffer) => (stdout += chunk.toString()));
+    child.stderr.on('data', (chunk: Buffer) => (stderr += chunk.toString()));
+    const timer =
+      options.timeoutMs === undefined
+        ? undefined
+        : setTimeout(() => {
+            timedOut = true;
+            if (child.pid !== undefined) process.kill(-child.pid, 'SIGKILL');
+          }, options.timeoutMs);
+    child.on('close', (status) => {
+      clearTimeout(timer);
+      done({ status, stdout, stderr, timedOut });
+    });
+  });
+}
+
+/** Runs `work` over `items` with at most `jobs` in flight; `slot` is 0..jobs-1. */
+export async function pool<T>(
+  items: readonly T[],
+  jobs: number,
+  work: (item: T, slot: number) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(jobs, items.length) }, async (_, slot) => {
+      for (let i = next++; i < items.length; i = next++) {
+        const item = items[i];
+        if (item !== undefined) await work(item, slot);
+      }
+    }),
+  );
 }
