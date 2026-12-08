@@ -22,6 +22,9 @@ export default defineConfig([
     'playwright-report',
     'test-results',
     '**/__fixtures__',
+    // Eval tasks: hidden tests are linted and type-checked by the eval grader, inside a
+    // workspace where they sit next to the code they test (tools/evals).
+    'evals/tasks',
   ]),
 
   {
