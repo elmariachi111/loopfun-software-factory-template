@@ -42,7 +42,7 @@ Every failing step prints **how to fix it** and the command to re-run it, and wr
 
 ## Timings
 
-Measured on GitHub's `ubuntu-24.04` runner, December 2026: `npm run verify` 13.6 s, of which the `verify:fast` steps about 10 s; `npm run test:gates` about 40 s; `npm run eval -- --agent scripted` (5 tasks × 2 arms) about 2 minutes. Budgets in `tools/verify.steps.ts` warn above 80 % and fail above 150 %.
+Measured on GitHub's `ubuntu-24.04` runner, December 2026: `npm run verify` 13.6 s, of which the `verify:fast` steps about 10 s; `npm run test:gates` about 33 s (4 cases at a time); `npm run eval -- --self-test` about 30 s per shard, three shards in parallel, so the Evals workflow finishes in about a minute. Budgets in `tools/verify.steps.ts` warn above 80 % and fail above 150 %.
 
 ## Versions
 

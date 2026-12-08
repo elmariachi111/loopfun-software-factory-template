@@ -15,7 +15,7 @@ This repository governs itself: types, lint rules, import boundaries and tests d
 | `npm run codemod -- <name> [--dry-run]` | syntax-tree edits across files (`tools/codemods/`)                              |
 | `npm run test:update-golden`            | only when the task changes receipt output; review the diff                      |
 | `npm run mutation`                      | Stryker on `src/orders`, when you changed domain logic or its tests             |
-| `npm run test:gates`                    | after changing a gate: proves each gate still fails on its violation (~40 s)    |
+| `npm run test:gates`                    | after changing a gate: proves each gate still fails on its violation (~35 s)    |
 
 Failures print **how to fix** and the command to re-run that step. `.verify/report.json` has the same data as JSON.
 
