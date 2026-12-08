@@ -1,0 +1,41 @@
+# Tests for the gates themselves (tools/gate-tests): each case introduces a violation
+# and asserts that its gate fails. Runs when gate files or dependencies change, and
+# weekly, so a gate broken by drift is noticed even when nobody touches it.
+name: Gate tests
+
+on:
+  push:
+    branches: [main]
+    paths: &gate-paths
+      - 'tsconfig*.json'
+      - 'eslint.config.*'
+      - '.dependency-cruiser.*'
+      - 'knip.json'
+      - '.prettierrc*'
+      - '.prettierignore'
+      - 'vitest.config.ts'
+      - 'tools/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/gate-tests.yml'
+  pull_request:
+    paths: *gate-paths
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test:gates

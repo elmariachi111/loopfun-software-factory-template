@@ -45,8 +45,9 @@ const ESCAPE_HATCHES: readonly { readonly pattern: RegExp; readonly label: strin
 ];
 
 const CODE_FILE = /\.(ts|tsx|js|mjs|cjs)$/;
-// The guard's own sources and fixtures mention the patterns on purpose.
-const EXEMPT = /(^tools\/gate-guard(\.test)?\.ts$|__fixtures__\/)/;
+// The guard's own sources, fixtures and gate test cases contain the patterns on purpose.
+// They are gate files themselves, so changing them still needs the label.
+const EXEMPT = /(^tools\/gate-guard(\.test)?\.ts$|^tools\/gate-tests\/|__fixtures__\/)/;
 
 /** Parses `git diff --name-status -M` output. */
 export function parseNameStatus(output: string): ChangedFile[] {

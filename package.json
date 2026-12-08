@@ -27,7 +27,9 @@
     "mutation": "stryker run",
     "e2e": "playwright test",
     "test:update-golden": "vitest run --update src/orders/receipt.test.ts",
-    "check:file": "node tools/agent-hooks/check-file.ts"
+    "check:file": "node tools/agent-hooks/check-file.ts",
+    "test:gates": "node tools/gate-tests/run.ts",
+    "docs:breaking-it": "node tools/gate-tests/docs.ts"
   },
   "dependencies": {
     "msw": "3.0.10",

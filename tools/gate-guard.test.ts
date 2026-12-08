@@ -83,6 +83,14 @@ describe('analyze', () => {
     expect(finding?.detail).toContain(verb);
   });
 
+  test('gate test cases may contain escape hatches, but are still gate files', () => {
+    const path = 'tools/gate-tests/cases/l2-static.ts';
+    const findings = analyze(parseNameStatus(`M\t${path}`), [
+      { path, line: 3, text: "  '// eslint-disable-next-line no-console'," },
+    ]);
+    expect(findings).toEqual([{ kind: 'gate-file', path, detail: 'gate file modified' }]);
+  });
+
   test('ignores ordinary source changes', () => {
     expect(analyze(parseNameStatus('M\tsrc/ui/App.tsx\nA\tdocs/new.md'), [])).toEqual([]);
   });
