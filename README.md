@@ -85,7 +85,7 @@ As of 2026-12-08. Tool choices date quickly; Renovate keeps the pins moving.
 
 - **Effect sizes are unproven.** Run the evals with your agent, at least 5 trials per arm, before believing they help, or that they don't.
 - **The sample app is small on purpose.** The patterns are meant to be copied into your code; the orders domain isn't.
-- **Not yet tested:** creating a new repository with "Use this template" and running its CI unchanged, and the dev container.
+- **Tested 2026-12-14:** a repository created with "Use this template" passed its CI unchanged, and `npm run verify` passed on a fresh macOS clone. **Not yet tested:** the dev container.
 - **Formal methods** (layer 4) are planned, not built. Layer 5 has invariants and typed feature flags; tracing and HAR replay are still planned ([docs/runtime.md](docs/runtime.md)).
 
 ## License
