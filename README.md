@@ -14,6 +14,19 @@ It accompanies the loop.fun guide on [software factories](https://loop.fun/guide
 
 `npm run dev` starts the sample app: an orders page backed by an in-browser mock API. Replace `src/` with your own product and keep the factory around it.
 
+## Operating the repository
+
+What people (and agents) need to know before their first pull request:
+
+- **Pull requests that touch a gate need the `gates-changed` label.** The gate guard in CI fails any PR that changes a quality-gate file (the list is in [`tools/gate-files.ts`](tools/gate-files.ts): lint, type, test and verify config, custom lint rules, agent hooks, workflows, goldens) or adds an escape hatch (`eslint-disable`, `@ts-expect-error`, `.skip`/`.only`). That failure is intended. If the change is deliberate, a reviewer checks the listed items and adds the label; adding or removing it re-runs the guard on its own, with no push needed. Adding a _new_ golden file is not flagged; changing, deleting or renaming one is.
+- **Gate files have code owners.** [`.github/CODEOWNERS`](.github/CODEOWNERS) requires the owner's review on them. In a fork, replace the handle with your own.
+- **Never weaken a gate to get green.** Fix the code. If a gate is wrong, change it in its own commit, explained, and label the PR. In Claude Code, editing a gate file asks the human first, and the agent can't finish while `verify:fast` is red ([`CLAUDE.md`](CLAUDE.md)).
+- **Golden files change only on purpose.** When a task changes receipt output, run `npm run test:update-golden` and review the diff. Never update them to silence a failing test.
+- **Which workflows run when.** _CI_ (`verify` plus the gate guard) runs on every push and PR. _Gate tests_ run when a gate file changes and every Monday. _Evals_ runs the model-free self-test when `evals/` or `tools/evals/` change; real-model runs are manual only (Actions → Evals → Run workflow, using the `ANTHROPIC_API_KEY` secret), see [`evals/README.md`](evals/README.md). _Mutation testing_ runs on changes to `src/orders` and never blocks.
+- **Time budgets are gates too.** Each `verify` step has a budget in `tools/verify.steps.ts`: it warns above 80 % and fails above 150 %. Make a slow step faster or narrower; don't raise the budget to pass.
+- **Dependencies move on Mondays.** Renovate opens grouped PRs before 6 am on Mondays: the lint, type and test toolchain together, and Playwright together with the CI image (a test fails if `@playwright/test` and the image disagree). TypeScript is held below 6.1 until typescript-eslint supports TS 7 ([ADR 0002](docs/decisions/0002-typescript-6-pin.md)).
+- **Local setup.** Use Node 26.14 (`.nvmrc`; `engines` rejects others). For `e2e` outside the dev container, install the browser that matches the pinned Playwright: `npx playwright install chromium`.
+
 ## How it works
 
 ```
