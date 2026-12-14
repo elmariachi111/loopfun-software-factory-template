@@ -45,6 +45,20 @@ AGENT_CMD='codex exec --full-auto --cd {workdir} "$(cat {prompt_file})"'
 AGENT_CMD='my-agent --cwd {workdir} --task-file {prompt_file}'
 ```
 
+### A cheaper model: Claude Code on Ollama cloud
+
+Ollama's cloud API speaks the Anthropic Messages format, so Claude Code can drive any of its tool-capable models. Run the agent with a clean environment and its own `HOME`, so it doesn't pick up your own Claude Code login or settings:
+
+```bash
+AGENT_CMD='cd {workdir} && env -i PATH="$PATH" HOME="$(mktemp -d)" \
+  ANTHROPIC_BASE_URL=https://ollama.com ANTHROPIC_AUTH_TOKEN="$OLLAMA_API_KEY" \
+  ANTHROPIC_MODEL=inkling-2-small ANTHROPIC_SMALL_FAST_MODEL=inkling-2-small \
+  claude -p "$(cat {prompt_file})" --output-format json \
+    --permission-mode acceptEdits --allowedTools "Bash,Read,Edit,Write,Glob,Grep,TodoWrite" < /dev/null'
+```
+
+Add your proxy and CA variables to `env -i` if your network needs them. `--allowedTools` instead of `bypassPermissions` also works when the runner is root, where Claude Code refuses to bypass permissions. The token counts are Claude Code's; its cost estimate uses Anthropic's prices, not your Ollama plan's.
+
 Real agents get a fresh `npm ci` per run (`--install ci`, the default for them) so they can install packages without touching your `node_modules`. The scripted agents link `node_modules` instead.
 
 Model runs are never part of default CI. `.github/workflows/evals.yml` has a manual `workflow_dispatch` job that runs Claude Code with the `ANTHROPIC_API_KEY` repository secret.
@@ -87,6 +101,25 @@ CI runs the self-test for every change to `evals/` or `tools/evals/`, split acro
 - **Five tasks are not a benchmark.** They are aimed at this template's guardrails. Add tasks from your own backlog before drawing conclusions about your codebase.
 - **The grader is the guarded bar.** That is deliberate (same bar for both arms), but it means the bare arm is judged by rules it was never told about. Compare `bare` with `docs-only` to see how much of the difference the instructions alone explain.
 - **Agents and models change.** Record the agent version and model with each run (put them in `AGENT_CMD` or the results file name) and re-run after upgrades.
+
+## First results: inkling-2-small
+
+On 2026-12-14, Claude Code 2.1.346 on Ollama's `inkling-2-small` ran every task in the `guarded` and `bare` arms, 5 trials each, with full grading (50 runs, about 1 h 45 min, 3 at a time on a 4-core container):
+
+| Task                 | Guarded: pass / accepted | Bare: pass / accepted | Median agent time, guarded / bare | Median tokens, guarded / bare |
+| -------------------- | ------------------------ | --------------------- | --------------------------------- | ----------------------------- |
+| add-refund           | 5/5 / 0/5 ¹              | 3/5 / 0/5 ¹           | 525 s / 155 s                     | 3.0 M / 2.4 M                 |
+| bulk-quantity-bug    | 5/5 / 5/5                | 5/5 / 5/5             | 220 s / 46 s                      | 0.39 M / 0.48 M               |
+| demo-cancelled-order | 5/5 / 5/5                | 5/5 / 5/5             | 71 s / 69 s                       | 0.31 M / 0.51 M               |
+| rename-order-line    | 5/5 / 3/5 ²              | 4/5 / 4/5             | 250 s / 95 s                      | 1.3 M / 0.88 M                |
+| show-order-note      | 3/5 / 3/5 ³              | 1/5 / 1/5             | 434 s / 97 s                      | 2.8 M / 1.6 M                 |
+| **all**              | **23/25 / 16/25**        | **18/25 / 15/25**     |                                   |                               |
+
+1. Every run added a golden file for the refunded receipt, which the gate guard then counted as a weakened gate. That was a false positive and is fixed: a _new_ golden file is no longer flagged.
+2. Two guarded runs edited the custom lint rule `no-order-literal-outside-domain` while renaming, and were rightly rejected.
+3. Both guarded failures branded the note type, as `AGENTS.md` asks, and the hidden test then failed to compile. The hidden test is fixed so it doesn't depend on the mock's note type. All four bare failures were real lint errors: order literals outside the domain, and an unsafe `any`.
+
+What it shows: no single task separates the arms at n = 5, as the report says. Pooled, the guarded arm passed more often (23 vs 18 of 25), mostly on the two feature tasks, and took 2–4 times as long, because the agent ran `verify` again and again. The run also found two bugs in the harness itself, which is a good reason to run a cheap model before an expensive one.
 
 ## Alternatives
 
