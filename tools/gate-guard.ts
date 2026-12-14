@@ -45,6 +45,13 @@ const ESCAPE_HATCHES: readonly { readonly pattern: RegExp; readonly label: strin
 ];
 
 const CODE_FILE = /\.(ts|tsx|js|mjs|cjs)$/;
+// A new golden file pins output that wasn't pinned before: it adds a check and can't
+// loosen one. Changing, deleting or renaming an existing golden is still flagged.
+const GOLDEN_FILE = /(^|\/)__golden__\//;
+
+function addsGolden(file: ChangedFile): boolean {
+  return file.status === 'A' && GOLDEN_FILE.test(file.path);
+}
 // The guard's own sources, fixtures and gate test cases contain the patterns on purpose.
 // They are gate files themselves, so changing them still needs the label.
 const EXEMPT = /(^tools\/gate-guard(\.test)?\.ts$|^tools\/gate-tests\/|__fixtures__\/)/;
@@ -86,6 +93,7 @@ export function parseAddedLines(diff: string): AddedLine[] {
 export function analyze(files: readonly ChangedFile[], added: readonly AddedLine[]): Finding[] {
   const findings: Finding[] = [];
   for (const file of files) {
+    if (addsGolden(file)) continue;
     const touched = [file.path, file.oldPath].filter((p): p is string => p !== undefined);
     const gate = touched.find(isGateFile);
     if (gate) {

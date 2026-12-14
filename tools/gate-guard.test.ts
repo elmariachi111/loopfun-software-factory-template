@@ -74,6 +74,12 @@ describe('analyze', () => {
     ['A\ttools/eslint-rules/new-rule.ts', 'tools/eslint-rules/new-rule.ts', 'added'],
     ['D\tknip.json', 'knip.json', 'deleted'],
     ['M\tsrc/orders/__golden__/receipt-paid.txt', 'src/orders/__golden__/receipt-paid.txt', ''],
+    ['D\tsrc/orders/__golden__/receipt-paid.txt', 'src/orders/__golden__/receipt-paid.txt', ''],
+    [
+      'R100\tsrc/orders/__golden__/receipt-paid.txt\tsrc/orders/__golden__/receipt-x.txt',
+      'src/orders/__golden__/receipt-x.txt',
+      'renamed',
+    ],
     ['M\t.github/workflows/ci.yml', '.github/workflows/ci.yml', ''],
     ['R100\t.dependency-cruiser.js\tconfig/old-cruiser.js', '.dependency-cruiser.js', 'renamed'],
   ])('flags the gate file in "%s"', (nameStatus, path, verb) => {
@@ -89,6 +95,12 @@ describe('analyze', () => {
       { path, line: 3, text: "  '// eslint-disable-next-line no-console'," },
     ]);
     expect(findings).toEqual([{ kind: 'gate-file', path, detail: 'gate file modified' }]);
+  });
+
+  test('a new golden file adds a check, so it is not flagged', () => {
+    expect(analyze(parseNameStatus('A\tsrc/orders/__golden__/receipt-refunded.txt'), [])).toEqual(
+      [],
+    );
   });
 
   test('ignores ordinary source changes', () => {

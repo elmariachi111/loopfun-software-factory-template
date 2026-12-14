@@ -46,7 +46,7 @@ To replay exactly that case, pass the seed and path: `fc.assert(property, { seed
 
 ## Golden tests
 
-`src/orders/receipt.test.ts` pins the receipt text for each order state in `__golden__/receipt-*.txt`, readable files rather than inline snapshots. If you change the receipt format on purpose, run `npm run test:update-golden` and review the diff. In a pull request, the gate guard flags golden changes so a reviewer sees them.
+`src/orders/receipt.test.ts` pins the receipt text for each order state in `__golden__/receipt-*.txt`, readable files rather than inline snapshots. If you change the receipt format on purpose, run `npm run test:update-golden` and review the diff. In a pull request, the gate guard flags changed, deleted or renamed goldens so a reviewer sees them. A new golden file (new output, such as a new order state) is not flagged: it adds a check and loosens none.
 
 ## End-to-end tests
 
