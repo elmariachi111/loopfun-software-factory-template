@@ -1,10 +1,23 @@
 # loopfun-software-factory-template
 
+<!-- Badge paths are relative, so in a repository made from this template they show that repository's own workflows. -->
+
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![Gate tests](../../actions/workflows/gate-tests.yml/badge.svg)](../../actions/workflows/gate-tests.yml)
+[![Evals](../../actions/workflows/evals.yml/badge.svg)](../../actions/workflows/evals.yml)
+[![Mutation testing](../../actions/workflows/mutation.yml/badge.svg)](../../actions/workflows/mutation.yml)
+[![Node 26.14](https://img.shields.io/badge/node-26.14-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
+[![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](tsconfig.base.json)
+[![Renovate](https://img.shields.io/badge/deps-Renovate-1A1F6C?logo=renovatebot&logoColor=white)](renovate.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **A software factory you build from your own code.** This is a forkable web app whose quality gates are code the fork owns: types, lint rules, import boundaries, tests and checks that run in one command. A coding agent working here gets fast, deterministic answers to most questions ("is this allowed?", "did I break anything?") from tools, and saves its judgment for what tools can't decide.
 
 It accompanies the loop.fun guide on [software factories](https://loop.fun/guide/factories), specifically the page [Guardrails in code](https://loop.fun/guide/factories/guardrails-in-code), which builds on [lauren (@poteto)'s post on concrete techniques for agent-built software](https://x.com/poteto/status/2130046873268334977).
 
 > **Caveat, plainly:** nobody has shown how much these guardrails improve agent results. The template exists so you can measure it on your own work, with the [evals](evals/README.md). A [first run with a small model](evals/README.md#first-results-inkling-2-small) is a starting point, not an answer.
+
+**Contents:** [Quick start](#quick-start) · [Commands](#commands) · [Make it yours](#make-it-yours) · [Operating the repository](#operating-the-repository) · [How it works](#how-it-works) · [Layer map](#layer-map) · [Timings](#timings) · [Versions](#versions) · [Caveats](#caveats)
 
 ## Quick start
 
@@ -14,6 +27,38 @@ It accompanies the loop.fun guide on [software factories](https://loop.fun/guide
 4. `npm run verify`
 
 `npm run dev` starts the sample app: an orders page backed by an in-browser mock API. Replace `src/` with your own product and keep the factory around it.
+
+## Commands
+
+| I want to…                                  | Run                                        |
+| ------------------------------------------- | ------------------------------------------ |
+| start the sample app                        | `npm run dev`                              |
+| check quickly before saying "done" (~5 s)   | `npm run verify:fast`                      |
+| run everything CI runs (build + e2e)        | `npm run verify`                           |
+| re-run one failing step                     | `npm run verify -- --only <step>`          |
+| list the steps                              | `npm run verify -- --list`                 |
+| autofix and format one file                 | `npm run check:file -- <path>`             |
+| autofix and format everything               | `npm run fix`                              |
+| add a module with the conventions in place  | `npm run new:module -- <name>`             |
+| refactor across files with a codemod        | `npm run codemod -- <name> [--dry-run]`    |
+| see the module dependency graph (Mermaid)   | `npm run graph`                            |
+| prove each gate still catches its violation | `npm run test:gates`                       |
+| measure whether the guardrails help         | `npm run eval`, then `npm run eval:report` |
+
+A failing step prints how to fix it; `.verify/report.json` has the same data as JSON. [`AGENTS.md`](AGENTS.md) has the agent-facing version of this table.
+
+## Make it yours
+
+A checklist for a repository created from this template:
+
+- [ ] Replace `@elmariachi111` in [`.github/CODEOWNERS`](.github/CODEOWNERS) with your own user or team.
+- [ ] Set `name` and `description` in [`package.json`](package.json), and the copyright holder in [`LICENSE`](LICENSE) (or swap the license).
+- [ ] Rewrite this README's intro for your product. The badges above already point at your repository's workflows.
+- [ ] Protect your default branch and require the **CI** check, so the gates actually block merges.
+- [ ] Create the `gates-changed` label, which reviewers add to PRs that deliberately change a gate.
+- [ ] Install the [Renovate GitHub app](https://github.com/apps/renovate) on the repository, or delete [`renovate.json`](renovate.json).
+- [ ] Optional: add an `ANTHROPIC_API_KEY` repository secret if you want real-model eval runs ([`evals/README.md`](evals/README.md)).
+- [ ] Replace the sample orders domain in `src/` with your own code, copying its patterns ([docs/codebase-shape.md](docs/codebase-shape.md)). Removing a whole layer is described in [docs/removing-a-layer.md](docs/removing-a-layer.md).
 
 ## Operating the repository
 
@@ -42,6 +87,9 @@ Every failing step prints **how to fix it** and the command to re-run it, and wr
 
 ## Layer map
 
+<details>
+<summary>Which files and checks make up each of the seven layers, and how to remove one</summary>
+
 | Layer              | Guards against                                                                           | Files                                                                                                        | `verify` step / script                                | CI job                             | Remove                                                   |
 | ------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ---------------------------------- | -------------------------------------------------------- |
 | 1. Codebase shape  | illegal states, unchecked values, missed cases; hand-edited refactors                    | `src/orders`, `tsconfig.base.json`, `tools/codemods`, `tools/new-module.ts`                                  | `typecheck`; `codemod`, `new:module`                  | CI                                 | [docs](docs/removing-a-layer.md#layer-1-codebase-shape)  |
@@ -52,6 +100,8 @@ Every failing step prints **how to fix it** and the command to re-run it, and wr
 | 6. Feedback loop   | slow or ambiguous feedback, drift between laptop and CI, stale deps                      | `tools/verify.ts`, `tools/verify.steps.ts`, `tools/agent-hooks`, `.claude`, `.devcontainer`, `renovate.json` | `build`; `verify`, `verify:fast`, `check:file`        | CI                                 | [docs](docs/removing-a-layer.md#layer-6-feedback-loop)   |
 | 7. Agent judgment  | weakened gates, untested gates, unmeasured claims                                        | `AGENTS.md`, `docs/rules.md`, `tools/gate-guard.ts`, `tools/gate-tests`, `evals`, `tools/evals`              | `test:gates`, `eval`, `eval:report`                   | CI (gate guard), Gate tests, Evals | [docs](docs/removing-a-layer.md#layer-7-agent-judgment)  |
 
+</details>
+
 [`docs/breaking-it.md`](docs/breaking-it.md) lists, for every gate, a violation that the gate tests prove it catches. Decisions behind the tool choices are in [`docs/decisions`](docs/decisions).
 
 ## Timings
@@ -61,6 +111,9 @@ Measured on GitHub's `ubuntu-24.04` runner, December 2026: `npm run verify` 13.6
 ## Versions
 
 As of 2026-12-08. Tool choices date quickly; Renovate keeps the pins moving.
+
+<details>
+<summary>Pinned tool versions</summary>
 
 | Tool                                                | Version          |
 | --------------------------------------------------- | ---------------- |
@@ -80,6 +133,8 @@ As of 2026-12-08. Tool choices date quickly; Renovate keeps the pins moving.
 | Zod                                                 | 4.6.7            |
 | MSW                                                 | 3.0.10           |
 | ts-morph                                            | 28.0.0           |
+
+</details>
 
 ## Caveats
 
