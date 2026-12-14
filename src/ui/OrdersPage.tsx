@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listOrders, performOrderAction } from '../api/index.ts';
+import { isEnabled } from '../flags/index.ts';
 import {
   availableActions,
   formatMoney,
@@ -9,6 +10,7 @@ import {
   type OrderAction,
   type OrderActionType,
 } from '../orders/index.ts';
+import { invariant, InvariantError } from '../shared/index.ts';
 
 type PageState =
   | { readonly kind: 'loading' }
@@ -33,6 +35,10 @@ function errorMessage(error: unknown): string {
 export function OrdersPage() {
   const [state, setState] = useState<PageState>({ kind: 'loading' });
   const [actionError, setActionError] = useState<string | null>(null);
+  // A broken invariant is a bug: rethrow it during render so the ErrorBoundary handles it.
+  const [bug, setBug] = useState<InvariantError | null>(null);
+  if (bug) throw bug;
+  const showReceipts = isEnabled('order-receipts');
 
   useEffect(() => {
     let active = true;
@@ -53,6 +59,7 @@ export function OrdersPage() {
     setActionError(null);
     try {
       const updated = await performOrderAction(order.id, toAction(type));
+      invariant(updated.id === order.id, 'an action returns the order it was applied to');
       setState((current) =>
         current.kind === 'ready'
           ? {
@@ -62,7 +69,8 @@ export function OrdersPage() {
           : current,
       );
     } catch (error) {
-      setActionError(errorMessage(error));
+      if (error instanceof InvariantError) setBug(error);
+      else setActionError(errorMessage(error));
     }
   }
 
@@ -82,7 +90,7 @@ export function OrdersPage() {
             <th scope="col">Total</th>
             <th scope="col">Status</th>
             <th scope="col">Actions</th>
-            <th scope="col">Receipt</th>
+            {showReceipts && <th scope="col">Receipt</th>}
           </tr>
         </thead>
         <tbody>
@@ -107,12 +115,14 @@ export function OrdersPage() {
                   </button>
                 ))}
               </td>
-              <td>
-                <details>
-                  <summary aria-label={`Receipt for order ${order.id}`}>Receipt</summary>
-                  <pre>{formatReceipt(order)}</pre>
-                </details>
-              </td>
+              {showReceipts && (
+                <td>
+                  <details>
+                    <summary aria-label={`Receipt for order ${order.id}`}>Receipt</summary>
+                    <pre>{formatReceipt(order)}</pre>
+                  </details>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

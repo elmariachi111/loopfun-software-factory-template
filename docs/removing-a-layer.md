@@ -36,9 +36,15 @@ The types themselves are the sample app's design; replace `src/` with your own c
 - **Property and model-based tests:** `src/testing/`, `src/**/*.property.test.ts` and `fast-check`. The `wrong-available-actions` case depends on them.
 - **Golden files:** `__golden__/` directories, the tests that read them, the `test:update-golden` script, and the `changed-receipt` case.
 
-## Layers 4 and 5: Formal methods, Runtime
+## Layer 4: Formal methods
 
-Not part of v1, so there's nothing to remove yet (see the issue tracker).
+Not built yet, so there's nothing to remove (see the issue tracker).
+
+## Layer 5: Runtime
+
+- **Feature flags:** `src/flags/`, its import and the `isEnabled` call in `src/ui/OrdersPage.tsx`, `setFlags` in `src/ui/runtime.test.tsx`, the `@openfeature/web-sdk` package, the `flags-only-through-src-flags` rule in `.dependency-cruiser.js`, and the `openfeature-outside-flags` and `unknown-flag` gate cases (`tools/gate-tests/cases/l5-runtime.ts`).
+- **Invariants:** `src/shared/invariant.ts` and its test, its export in `src/shared/index.ts`, the `invariant` call and `bug` state in `OrdersPage`, and `src/ui/ErrorBoundary.tsx` with its use in `App.tsx`. Then delete `src/ui/runtime.test.tsx`. Keep `assertNever`: the domain uses it.
+- **Docs:** `docs/runtime.md`.
 
 ## Layer 6: Feedback loop
 
