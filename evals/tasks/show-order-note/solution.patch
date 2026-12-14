@@ -36,18 +36,18 @@ index cf99a65..48c027c 100644
      status: 'cancelled',
      cancelledAt: at,
 diff --git a/src/ui/OrdersPage.tsx b/src/ui/OrdersPage.tsx
-index af3f023..ac2f7d5 100644
+index 530ff99..97ee1d5 100644
 --- a/src/ui/OrdersPage.tsx
 +++ b/src/ui/OrdersPage.tsx
-@@ -80,6 +80,7 @@ export function OrdersPage() {
+@@ -88,6 +88,7 @@ export function OrdersPage() {
              <th scope="col">Customer</th>
              <th scope="col">Items</th>
              <th scope="col">Total</th>
 +            <th scope="col">Note</th>
              <th scope="col">Status</th>
              <th scope="col">Actions</th>
-             <th scope="col">Receipt</th>
-@@ -92,6 +93,7 @@ export function OrdersPage() {
+             {showReceipts && <th scope="col">Receipt</th>}
+@@ -100,6 +101,7 @@ export function OrdersPage() {
                <td>{order.customerId}</td>
                <td>{order.lines.length}</td>
                <td>{formatMoney(orderTotal(order))}</td>

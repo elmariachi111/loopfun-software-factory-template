@@ -87,6 +87,14 @@ export default {
       to: { dependencyTypes: ['npm-dev'], dependencyTypesNot: ['type-only'] },
     },
     {
+      name: 'flags-only-through-src-flags',
+      severity: 'error',
+      comment:
+        'OpenFeature is imported outside src/flags. Fix: read flags with isEnabled() from src/flags/index.ts, and add new flags to its DEFAULTS, so every flag is typed and a vendor swap touches one module.',
+      from: { path: '^src/', pathNot: '^src/flags/' },
+      to: { path: '@openfeature/' },
+    },
+    {
       name: 'not-to-unresolvable',
       severity: 'error',
       comment:

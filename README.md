@@ -9,8 +9,9 @@ It accompanies the loop.fun guide on [software factories](https://loop.fun/guide
 ## Quick start
 
 1. **Use this template** on GitHub (or clone it), with Node 26.14 (`.nvmrc`).
-2. `npm ci`
-3. `npm run verify`
+2. `npm ci`. If npm asks you to approve install scripts (on macOS, for `fsevents`), run `npm install-scripts approve fsevents` and then `npm ci` again.
+3. `npx playwright install chromium`, once per Playwright version, for the `e2e` step. The dev container and CI already have it.
+4. `npm run verify`
 
 `npm run dev` starts the sample app: an orders page backed by an in-browser mock API. Replace `src/` with your own product and keep the factory around it.
 
@@ -25,7 +26,7 @@ What people (and agents) need to know before their first pull request:
 - **Which workflows run when.** _CI_ (`verify` plus the gate guard) runs on every push and PR. _Gate tests_ run when a gate file changes and every Monday. _Evals_ runs the model-free self-test when `evals/` or `tools/evals/` change; real-model runs are manual only (Actions → Evals → Run workflow, using the `ANTHROPIC_API_KEY` secret), see [`evals/README.md`](evals/README.md). _Mutation testing_ runs on changes to `src/orders` and never blocks.
 - **Time budgets are gates too.** Each `verify` step has a budget in `tools/verify.steps.ts`: it warns above 80 % and fails above 150 %. Make a slow step faster or narrower; don't raise the budget to pass.
 - **Dependencies move on Mondays.** Renovate opens grouped PRs before 6 am on Mondays: the lint, type and test toolchain together, and Playwright together with the CI image (a test fails if `@playwright/test` and the image disagree). TypeScript is held below 6.1 until typescript-eslint supports TS 7 ([ADR 0002](docs/decisions/0002-typescript-6-pin.md)).
-- **Local setup.** Use Node 26.14 (`.nvmrc`; `engines` rejects others). For `e2e` outside the dev container, install the browser that matches the pinned Playwright: `npx playwright install chromium`.
+- **Local setup.** Use Node 26.14 (`.nvmrc`; `engines` rejects others). After a Renovate bump of Playwright, run `npx playwright install chromium` again, or `e2e` fails with "Executable doesn't exist".
 
 ## How it works
 
@@ -41,15 +42,15 @@ Every failing step prints **how to fix it** and the command to re-run it, and wr
 
 ## Layer map
 
-| Layer              | Guards against                                                                           | Files                                                                                                        | `verify` step / script                         | CI job                             | Remove                                                   |
-| ------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- | ---------------------------------- | -------------------------------------------------------- |
-| 1. Codebase shape  | illegal states, unchecked values, missed cases; hand-edited refactors                    | `src/orders`, `tsconfig.base.json`, `tools/codemods`, `tools/new-module.ts`                                  | `typecheck`; `codemod`, `new:module`           | CI                                 | [docs](docs/removing-a-layer.md#layer-1-codebase-shape)  |
-| 2. Static analysis | raw network calls, parsing outside the boundary, deep imports, dead code, silenced rules | `eslint.config.js`, `tools/eslint-rules`, `.dependency-cruiser.js`, `knip.json`, `.prettierrc.json`          | `lint`, `format`, `boundaries`, `knip`         | CI                                 | [docs](docs/removing-a-layer.md#layer-2-static-analysis) |
-| 3. Testing         | broken rules, changed output, broken flows, inaccessible UI, weak tests                  | `src/**/*.test.ts(x)`, `src/testing`, `__golden__`, `e2e`, `stryker.config.json`                             | `test`, `e2e`; `mutation`                      | CI, Mutation testing               | [docs](docs/removing-a-layer.md#layer-3-testing)         |
-| 4. Formal methods  | not in v1 ([Quint](https://quint-lang.org/) spec planned)                                |                                                                                                              |                                                |                                    |                                                          |
-| 5. Runtime         | not in v1 (invariants, tracing, flags planned)                                           |                                                                                                              |                                                |                                    |                                                          |
-| 6. Feedback loop   | slow or ambiguous feedback, drift between laptop and CI, stale deps                      | `tools/verify.ts`, `tools/verify.steps.ts`, `tools/agent-hooks`, `.claude`, `.devcontainer`, `renovate.json` | `build`; `verify`, `verify:fast`, `check:file` | CI                                 | [docs](docs/removing-a-layer.md#layer-6-feedback-loop)   |
-| 7. Agent judgment  | weakened gates, untested gates, unmeasured claims                                        | `AGENTS.md`, `docs/rules.md`, `tools/gate-guard.ts`, `tools/gate-tests`, `evals`, `tools/evals`              | `test:gates`, `eval`, `eval:report`            | CI (gate guard), Gate tests, Evals | [docs](docs/removing-a-layer.md#layer-7-agent-judgment)  |
+| Layer              | Guards against                                                                           | Files                                                                                                        | `verify` step / script                                | CI job                             | Remove                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ---------------------------------- | -------------------------------------------------------- |
+| 1. Codebase shape  | illegal states, unchecked values, missed cases; hand-edited refactors                    | `src/orders`, `tsconfig.base.json`, `tools/codemods`, `tools/new-module.ts`                                  | `typecheck`; `codemod`, `new:module`                  | CI                                 | [docs](docs/removing-a-layer.md#layer-1-codebase-shape)  |
+| 2. Static analysis | raw network calls, parsing outside the boundary, deep imports, dead code, silenced rules | `eslint.config.js`, `tools/eslint-rules`, `.dependency-cruiser.js`, `knip.json`, `.prettierrc.json`          | `lint`, `format`, `boundaries`, `knip`                | CI                                 | [docs](docs/removing-a-layer.md#layer-2-static-analysis) |
+| 3. Testing         | broken rules, changed output, broken flows, inaccessible UI, weak tests                  | `src/**/*.test.ts(x)`, `src/testing`, `__golden__`, `e2e`, `stryker.config.json`                             | `test`, `e2e`; `mutation`                             | CI, Mutation testing               | [docs](docs/removing-a-layer.md#layer-3-testing)         |
+| 4. Formal methods  | not in v1 ([Quint](https://quint-lang.org/) spec planned)                                |                                                                                                              |                                                       |                                    |                                                          |
+| 5. Runtime         | bugs that only show at runtime, behaviour that needs a deploy to change                  | `src/shared/invariant.ts`, `src/ui/ErrorBoundary.tsx`, `src/flags`, `docs/runtime.md`                        | `test`, `boundaries` (`flags-only-through-src-flags`) | CI                                 | [docs](docs/removing-a-layer.md#layer-5-runtime)         |
+| 6. Feedback loop   | slow or ambiguous feedback, drift between laptop and CI, stale deps                      | `tools/verify.ts`, `tools/verify.steps.ts`, `tools/agent-hooks`, `.claude`, `.devcontainer`, `renovate.json` | `build`; `verify`, `verify:fast`, `check:file`        | CI                                 | [docs](docs/removing-a-layer.md#layer-6-feedback-loop)   |
+| 7. Agent judgment  | weakened gates, untested gates, unmeasured claims                                        | `AGENTS.md`, `docs/rules.md`, `tools/gate-guard.ts`, `tools/gate-tests`, `evals`, `tools/evals`              | `test:gates`, `eval`, `eval:report`                   | CI (gate guard), Gate tests, Evals | [docs](docs/removing-a-layer.md#layer-7-agent-judgment)  |
 
 [`docs/breaking-it.md`](docs/breaking-it.md) lists, for every gate, a violation that the gate tests prove it catches. Decisions behind the tool choices are in [`docs/decisions`](docs/decisions).
 
@@ -84,8 +85,8 @@ As of 2026-12-08. Tool choices date quickly; Renovate keeps the pins moving.
 
 - **Effect sizes are unproven.** Run the evals with your agent, at least 5 trials per arm, before believing they help, or that they don't.
 - **The sample app is small on purpose.** The patterns are meant to be copied into your code; the orders domain isn't.
-- **Not yet tested:** creating a new repository with "Use this template" and running its CI unchanged, and the dev container.
-- **Formal methods and runtime layers** (4 and 5) are planned, not built.
+- **Tested 2026-12-14:** a repository created with "Use this template" passed its CI unchanged, and `npm run verify` passed on a fresh macOS clone. **Not yet tested:** the dev container.
+- **Formal methods** (layer 4) are planned, not built. Layer 5 has invariants and typed feature flags; tracing and HAR replay are still planned ([docs/runtime.md](docs/runtime.md)).
 
 ## License
 

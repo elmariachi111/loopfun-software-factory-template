@@ -34,6 +34,7 @@
     "eval:report": "node tools/evals/report.ts"
   },
   "dependencies": {
+    "@openfeature/web-sdk": "1.10.0",
     "msw": "3.0.10",
     "react": "19.3.1",
     "react-dom": "19.3.1",

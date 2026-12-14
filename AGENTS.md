@@ -43,7 +43,8 @@ naming domain concepts · where new code goes · which test level · codemod or 
 - `src/api`: the only code that touches the network. It parses every response with Zod into domain types.
 - `src/ui`: React. Depends on modules; nothing depends on it.
 - `src/mocks`: stand-in backend (MSW), wired up in `src/main.tsx` and tests only.
-- `src/shared`: tiny helpers with no domain knowledge. `src/testing`: test support, for tests only.
+- `src/flags`: feature flags. Read them only with `isEnabled`; declare new ones in its `DEFAULTS` ([docs/runtime.md](docs/runtime.md)).
+- `src/shared`: tiny helpers with no domain knowledge, including `invariant()` for facts the types can't express. `src/testing`: test support, for tests only.
 - A module's **only** public surface is `src/<module>/index.ts`. Keep it small (knip fails unused exports).
 - Imports use explicit `.ts`/`.tsx` extensions.
 - Make illegal states unrepresentable: discriminated unions, branded values via smart constructors, transitions typed by their source state. Copy the patterns in `src/orders` ([docs/codebase-shape.md](docs/codebase-shape.md)).
