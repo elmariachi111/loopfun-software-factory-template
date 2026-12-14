@@ -1,4 +1,4 @@
-# loopfun-software-factory-template
+# loop.fun: A Software Factory Template
 
 <!-- Badge paths are relative, so in a repository made from this template they show that repository's own workflows. -->
 
@@ -107,34 +107,6 @@ Every failing step prints **how to fix it** and the command to re-run it, and wr
 ## Timings
 
 Measured on GitHub's `ubuntu-24.04` runner, December 2026: `npm run verify` 13.6 s, of which the `verify:fast` steps about 10 s; `npm run test:gates` about 33 s (4 cases at a time); `npm run eval -- --self-test` about 30 s per shard, three shards in parallel, so the Evals workflow finishes in about a minute. Budgets in `tools/verify.steps.ts` warn above 80 % and fail above 150 %.
-
-## Versions
-
-As of 2026-12-08. Tool choices date quickly; Renovate keeps the pins moving.
-
-<details>
-<summary>Pinned tool versions</summary>
-
-| Tool                                                | Version          |
-| --------------------------------------------------- | ---------------- |
-| Node                                                | 26.14.0          |
-| npm                                                 | 11.21.3          |
-| TypeScript (pinned below 6.1 for typescript-eslint) | 6.0.3            |
-| Vite                                                | 8.4.2            |
-| React                                               | 19.3.1           |
-| ESLint / typescript-eslint                          | 10.16.0 / 8.75.0 |
-| Prettier                                            | 3.10.2           |
-| dependency-cruiser                                  | 18.9.0           |
-| knip                                                | 6.53.0           |
-| Vitest                                              | 5.1.2            |
-| fast-check                                          | 4.11.0           |
-| Playwright / axe-core                               | 1.65.2 / 4.14.1  |
-| Stryker                                             | 10.1.1           |
-| Zod                                                 | 4.6.7            |
-| MSW                                                 | 3.0.10           |
-| ts-morph                                            | 28.0.0           |
-
-</details>
 
 ## Caveats
 
