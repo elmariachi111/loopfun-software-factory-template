@@ -4,7 +4,7 @@
 
 A gate that passes vacuously is worse than no gate, because everyone trusts the green check. Each row below is a deliberate violation that `npm run test:gates` applies to a throwaway copy of the repository; the test passes only if the named gate fails with the expected message.
 
-17 cases. Run one with `npm run test:gates -- --only <case>`; add one in `tools/gate-tests/cases/`, then run `npm run docs:breaking-it`.
+19 cases. Run one with `npm run test:gates -- --only <case>`; add one in `tools/gate-tests/cases/`, then run `npm run docs:breaking-it`.
 
 ## Layer 1: Codebase shape
 
@@ -34,6 +34,13 @@ A gate that passes vacuously is worse than no gate, because everyone trusts the 
 | ---------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------- |
 | Let availableActions disagree with what applyAction allows | `test`    | The model-based test checks availableActions in every state it reaches, not just the examples someone thought of. | `wrong-available-actions` |
 | Change the receipt text by accident                        | `test`    | Golden files pin text output, so a formatting change is a reviewed decision, not a side effect.                   | `changed-receipt`         |
+
+## Layer 5: Runtime
+
+| Violation                                     | Caught by    | Why it matters                                                                                                          | Case                        |
+| --------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Read a feature flag from OpenFeature directly | `boundaries` | Flags are read through src/flags, so every flag is typed and declared once, and swapping the vendor touches one module. | `openfeature-outside-flags` |
+| Read a flag that isn't declared               | `typecheck`  | A typo in a flag name would silently return the default; declared flag keys make it a type error.                       | `unknown-flag`              |
 
 ## Layer 6: Feedback loop
 
