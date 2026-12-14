@@ -15,7 +15,7 @@ npm run verify -- --list       # all steps with their layer and command
 
 Every run writes **`.verify/report.json`** (step, status, duration, and the tail of a failing step's output) and appends to `.verify/history.jsonl`. Agents, the gate self-tests and the eval harness read these instead of parsing console output.
 
-**Time budget.** verify prints its budget next to the actual time, warns above 80 % and **fails above 150 %**. A slow feedback loop is a bug: fix the slow step instead of raising the budget. On the sample app, `verify:fast` takes about 5 s and the full `verify` about 8 s.
+**Time budget.** verify prints its budget next to the actual time, warns above 80 % and **fails above 150 %**. A slow feedback loop is a bug: fix the slow step instead of raising the budget. On the sample app, `verify:fast` takes about 5 s and the full `verify` about 8 s on a developer laptop. CI runners are slower: see [Timings](../README.md#timings) in the README for measured CI numbers (`verify` 13.6 s).
 
 ## CI
 
@@ -36,7 +36,7 @@ gh api -X PUT repos/OWNER/REPO/branches/main/protection \
 
 ## Pinned versions, with an update path
 
-Every dependency is pinned exactly (`.npmrc`: `save-exact=true`). Node is pinned in `.nvmrc` and `engines`, and `engine-strict=true` refuses other versions. Pins without updates rot, so `renovate.json` groups the toolchain into one weekly PR whose CI run is the check. The Playwright browser comes from the npm package version, so there is no separate image to keep in step. TypeScript is held below 6.1 per ADR 0002.
+Every dependency is pinned exactly (`.npmrc`: `save-exact=true`). Node is pinned in `.nvmrc` and `engines`, and `engine-strict=true` refuses other versions. Pins without updates rot, so Renovate (`renovate.json`) opens grouped PRs before 6 am on Mondays, and each PR's CI run is the check: one for the lint, type and test toolchain, and one for Playwright together with the CI image (see [Hermetic environment](#hermetic-environment)). TypeScript is held below 6.1 per ADR 0002.
 
 ## Hermetic environment
 
