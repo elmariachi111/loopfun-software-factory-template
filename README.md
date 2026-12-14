@@ -4,7 +4,7 @@
 
 It accompanies the loop.fun guide on [software factories](https://loop.fun/guide/factories), specifically the page [Guardrails in code](https://loop.fun/guide/factories/guardrails-in-code), which builds on [lauren (@poteto)'s post on concrete techniques for agent-built software](https://x.com/poteto/status/2130046873268334977).
 
-> **Caveat, plainly:** nobody has shown how much these guardrails improve agent results. The template exists so you can measure it on your own work, with the [evals](evals/README.md).
+> **Caveat, plainly:** nobody has shown how much these guardrails improve agent results. The template exists so you can measure it on your own work, with the [evals](evals/README.md). A [first run with a small model](evals/README.md#first-results-inkling-2-small) is a starting point, not an answer.
 
 ## Quick start
 
